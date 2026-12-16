@@ -172,6 +172,20 @@
   }
   #reveal .rsub{font-size:clamp(14px,2.6vw,19px);font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #000a;margin-top:7px;}
 
+  /* roll cycle (slot-style name flasher while rolling) */
+  #rollCycle{position:fixed;z-index:20;left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;width:min(92vw,560px);transition:opacity .1s;}
+  #rollCycle.show{opacity:1;}
+  #rollCycle .rc-name{display:inline-block;font-size:clamp(34px,7.5vw,58px);font-weight:900;letter-spacing:1px;color:#fff;-webkit-text-stroke:2px #334155;text-shadow:0 5px 0 #33415599,0 10px 26px #0009;will-change:transform;}
+  #rollCycle .rc-sub{display:block;margin:9px auto 0;width:fit-content;font-size:13px;font-weight:900;letter-spacing:3px;padding:6px 18px;border-radius:6px;background:linear-gradient(180deg,#ffffff,#cbd5e1);color:#334155;border:2px solid #0b1220;box-shadow:3px 3px 0 rgba(0,0,0,.35);text-transform:uppercase;}
+
+  /* rotate-device prompt (portrait phones/tablets) */
+  #rotatePrompt{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:radial-gradient(circle at 50% 35%,#28436e,#0a1730 75%);padding:24px;}
+  body.portrait #rotatePrompt{display:flex;}
+  #rotatePrompt .ph{font-size:84px;line-height:1;animation:phoneTurn 1.4s ease-in-out infinite;}
+  @keyframes phoneTurn{0%,100%{transform:rotate(0deg) scale(1);}50%{transform:rotate(-90deg) scale(1.08);}}
+  #rotatePrompt .rt{font-size:clamp(24px,6vw,36px);font-weight:900;letter-spacing:1px;text-shadow:3px 3px 0 #0009;}
+  #rotatePrompt .rs{font-size:15px;font-weight:800;color:#b9cbe4;line-height:1.5;max-width:340px;}
+
   /* toast */
   #toast{
     position:fixed;z-index:40;left:50%;bottom:118px;transform:translateX(-50%) translateY(12px);opacity:0;
@@ -193,27 +207,28 @@
   .overlay.hidden{display:none;}
   .card-modal{
     width:min(640px,100%);max-height:min(92vh,92dvh);overflow-y:auto;-webkit-overflow-scrolling:touch;
-    background:linear-gradient(180deg,#223862,#12233f);border:2px solid #ffffff33;border-radius:24px;
-    padding:16px 20px 14px;box-shadow:0 26px 70px rgba(0,0,0,.65),inset 0 1px 0 #ffffff30;
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px),linear-gradient(180deg,#223862,#12233f);
+    border:3px solid #060b16;border-radius:20px;
+    padding:16px 20px 14px;box-shadow:10px 12px 0 rgba(2,6,16,.45),0 26px 70px rgba(0,0,0,.65),inset 0 1px 0 #ffffff30;
     animation:modalIn .22s cubic-bezier(.3,1.4,.4,1);
   }
   @keyframes modalIn{from{transform:scale(.88) translateY(14px);opacity:0;}to{transform:none;opacity:1;}}
-  .modal-head{display:flex;align-items:flex-start;gap:10px;}
-  .modal-head h2{margin:2px 0 2px;font-size:clamp(21px,4vw,27px);font-weight:900;letter-spacing:.4px;text-shadow:0 2px 0 #0008;}
+  .modal-head{display:flex;align-items:flex-start;gap:10px;border-bottom:3px dashed #ffd23e55;padding-bottom:11px;}
+  .modal-head h2{margin:2px 0 2px;font-size:clamp(21px,4vw,27px);font-weight:900;letter-spacing:1.5px;text-transform:uppercase;text-shadow:3px 3px 0 rgba(0,0,0,.5);}
   .modal-head .sub{color:var(--muted);font-size:13px;font-weight:700;line-height:1.45;}
   .close-x{
-    margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
-    background:#7f1d1d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 3px 0 #450a0a;line-height:1;
+    margin-left:auto;flex:none;width:42px;height:42px;border-radius:9px;border:2px solid #060b16;cursor:pointer;
+    background:#7f1d1d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 4px 0 #450a0a;line-height:1;
   }
   .close-x:active{transform:translateY(2px);box-shadow:none;}
   .progress-row{display:flex;align-items:center;gap:10px;margin-top:13px;}
-  .progress-row .bar{flex:1;height:15px;border-radius:999px;background:#0a1730;border:1px solid #ffffff30;overflow:hidden;}
-  .progress-row .fill{height:100%;background:linear-gradient(90deg,#4ade80,#a3e635);border-radius:999px;transition:width .4s;}
+  .progress-row .bar{flex:1;height:15px;border-radius:6px;background:#0a1730;border:2px solid #060b16;overflow:hidden;box-shadow:inset 0 2px 4px #0009;}
+  .progress-row .fill{height:100%;background:repeating-linear-gradient(90deg,#4ade80 0 10px,#22c55e 10px 20px);transition:width .4s;}
   .progress-row .lbl{font-weight:900;font-size:13px;white-space:nowrap;color:#d9f99d;}
 
   .profile-row{
     display:flex;gap:14px;align-items:center;margin-top:16px;background:rgba(7,16,34,.55);
-    border:1px solid #ffffff26;border-radius:18px;padding:10px 14px;flex-wrap:wrap;
+    border:2px solid #060b16;border-radius:14px;padding:10px 14px;flex-wrap:wrap;box-shadow:5px 5px 0 rgba(2,6,16,.4);
   }
   .mini{width:52px;height:74px;flex:none;position:relative;}
   .mini-head{
@@ -244,16 +259,17 @@
   .swatch.sel{border-color:#fff;outline:2px solid #ffd23e;outline-offset:2px;}
 
   .section-note{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:9px;}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-top:11px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,235px));justify-content:center;gap:14px;margin-top:11px;}
   .aura-card{
-    background:linear-gradient(180deg,#1a2f52,#0d1d38);border:2px solid #cbd5e1;border-radius:19px;
-    padding:12px 12px 11px;text-align:center;position:relative;box-shadow:0 0 18px #ffffff22,inset 0 1px 0 #ffffff26;
+    background:linear-gradient(180deg,#1a2f52,#0d1d38);border:3px solid #060b16;border-radius:14px;
+    padding:12px 12px 11px;text-align:center;position:relative;box-shadow:6px 6px 0 rgba(2,6,16,.5),0 0 18px #ffffff22,inset 0 1px 0 #ffffff26;
   }
   .aura-card.locked{border-color:#46597a;opacity:.72;filter:saturate(.35);}
-  .aura-card.equipped{border-color:#ffd23e;box-shadow:0 0 22px #ffd23e55,inset 0 1px 0 #ffffff30;}
+  .aura-card.equipped{border-color:#ffd23e;box-shadow:6px 6px 0 rgba(2,6,16,.5),0 0 22px #ffd23e55,inset 0 1px 0 #ffffff30;}
   .rarity-pill{
-    display:inline-block;font-size:10px;font-weight:900;letter-spacing:1.6px;padding:3px 11px;border-radius:999px;
+    display:inline-block;font-size:10px;font-weight:900;letter-spacing:2px;padding:3px 11px;border-radius:6px;
     background:linear-gradient(180deg,#ffffff,#cbd5e1);color:#334155;text-transform:uppercase;
+    border:2px solid #0b1220;box-shadow:3px 3px 0 rgba(0,0,0,.35);
   }
   .aura-orb{
     width:66px;height:66px;margin:8px auto 6px;border-radius:50%;position:relative;
@@ -261,27 +277,29 @@
       radial-gradient(circle at 62% 68%,rgba(255,255,255,.9) 0 12%,transparent 34%),
       radial-gradient(circle at 32% 62%,rgba(255,255,255,.85) 0 15%,transparent 38%),
       radial-gradient(circle at 50% 42%,#ffffff 0 16%,rgba(255,255,255,.72) 42%,rgba(214,228,245,.28) 66%,transparent 78%);
+    border:3px solid #dbeafe;border-radius:22%;
+    box-shadow:5px 5px 0 rgba(2,6,16,.35);
     filter:drop-shadow(0 0 16px rgba(255,255,255,.55));
     animation:orbFloat 2.6s ease-in-out infinite;
   }
   @keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.04);}}
   .aura-card.locked .aura-orb{filter:grayscale(1) brightness(.75);animation:none;}
-  .aura-name{font-weight:900;font-size:18px;margin-top:2px;text-shadow:0 2px 0 #0008;}
+  .aura-name{font-weight:900;font-size:18px;letter-spacing:1px;margin-top:2px;text-shadow:2px 2px 0 rgba(0,0,0,.55);}
   .aura-desc{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4;margin-top:3px;}
   .aura-stats{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
   .aura-stats .st{background:#0a1730;border:1px solid #ffffff26;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:#dbeafe;}
   .aura-stats .st b{color:#ffd23e;}
   .equip-btn{
     margin-top:9px;width:100%;border:none;border-radius:12px;padding:10px 8px;font-weight:900;font-size:15px;cursor:pointer;
-    background:linear-gradient(180deg,#5b8cff,#2563eb);color:#fff;box-shadow:0 4px 0 #1e3a8a;text-shadow:0 1px 1px #0006;
+    background:linear-gradient(180deg,#5b8cff,#2563eb);color:#fff;border:2px solid #060b16;box-shadow:0 4px 0 #1e3a8a;text-shadow:0 1px 1px #0006;
   }
   .equip-btn:active:not(:disabled){transform:translateY(3px);box-shadow:none;}
   .equip-btn:disabled{opacity:.55;cursor:default;}
   .equip-btn.equipped{background:linear-gradient(180deg,#ffe27a,#f59e0b);color:#4a2d00;text-shadow:none;}
   .quest-list{display:flex;flex-direction:column;gap:10px;margin-top:15px;}
   .quest{
-    display:flex;gap:12px;align-items:center;background:rgba(7,16,34,.55);border:1px solid #ffffff26;
-    border-radius:16px;padding:11px 13px;
+    display:flex;gap:12px;align-items:center;background:rgba(7,16,34,.55);border:2px solid #060b16;
+    border-radius:13px;padding:11px 13px;box-shadow:4px 4px 0 rgba(2,6,16,.4);
   }
   .quest .qic{font-size:27px;flex:none;width:44px;height:44px;display:grid;place-items:center;background:#0a1730;border-radius:12px;border:1px solid #ffffff26;}
   .quest .qmain{flex:1;min-width:0;}
@@ -385,6 +403,10 @@
   <div class="rsub" id="revealSub">NEW AURA!</div>
 </div>
 
+<div id="rollCycle" aria-live="polite"><span class="rc-name" id="rollCycleName">COMMON!</span><span class="rc-sub" id="rollCycleSub">Rolling…</span></div>
+
+<div id="rotatePrompt"><div class="ph">📱</div><div class="rt">Turn your screen sideways!</div><div class="rs">🔄 Blocky Auras plays in landscape — rotate your device to keep rolling!</div></div>
+
 <div id="toast" role="status"></div>
 
 <!-- panel modal -->
@@ -465,6 +487,8 @@ function resize(){
   camDistScale = aspect >= 1 ? 1 : clamp(1.12/aspect, 1, 1.85);
   canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  const touchy = (window.matchMedia && window.matchMedia("(pointer:coarse)").matches) || navigator.maxTouchPoints>0;
+  document.body.classList.toggle("portrait", H>W && touchy);
 }
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 60));
@@ -520,11 +544,13 @@ function computeCamera(dt){
   const k = 1 - Math.exp(-11*dt);
   focus[0] += (tx-focus[0])*k; focus[1] += (ty-focus[1])*k; focus[2] += (tz-focus[2])*k;
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  const distEff = cam.dist * camDistScale;
+  let distEff = cam.dist * camDistScale;
+  const cdir = [Math.sin(cam.yaw)*cp, sp, Math.cos(cam.yaw)*cp];
+  distEff = occludeCamera(focus, cdir, distEff);
   camPos = [
-    focus[0] + Math.sin(cam.yaw)*cp*distEff,
-    focus[1] + sp*distEff,
-    focus[2] + Math.cos(cam.yaw)*cp*distEff
+    focus[0] + cdir[0]*distEff,
+    focus[1] + cdir[1]*distEff,
+    focus[2] + cdir[2]*distEff
   ];
   camFwd = norm3(sub3(focus, camPos));
   camRight = norm3(cross3(camFwd, [0,1,0]));
@@ -565,9 +591,11 @@ function projectClipped(poly){
 }
 
 /* ---------------- WORLD: plate, studs, clouds ---------------- */
-const PLATE = 24;             // half-size: plate spans -24..24 (48x48 studs)
+const PLATE = 36;             // half-size: plate spans -36..36 (72x72 studs)
 const faceQueue = [];
 const smileQueue = [];
+const eyeQueue = [];
+const lbQueue = [];
 function queueQuad(a,b,c,d,hex,bright=1){
   const pts = [a,b,c,d], scr = [];
   let depth = 0;
@@ -669,12 +697,254 @@ const clouds = [];
   }
 })();
 
+/* ---------------- WORLD PROPS: stud trees, stud house, leaderboard ---------------- */
+const LB = {x:9, z:-7, yaw:Math.atan2(-9,9)}; // board front faces the spawn point
+const HOUSE = {x:-14, z:-12};
+const colliders = [];
+function addCollider(x,z,r){ colliders.push({x,z,r}); }
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed>>>15, 1|seed);
+    t = t + Math.imul(t ^ t>>>7, 61|t) ^ t;
+    return ((t ^ t>>>14) >>> 0) / 4294967296;
+  };
+}
+const trees = [];
+(function placeTrees(){
+  const rnd = mulberry32(20261216);
+  let tries = 0;
+  while(trees.length<10 && tries<500){
+    tries++;
+    const x = -31+rnd()*62, z = -31+rnd()*62;
+    if(Math.hypot(x, z-2) < 7) continue;                              // spawn clearing
+    if(Math.hypot(x-LB.x, z-LB.z) < 11) continue;                     // leaderboard clearing
+    if(x>-22 && x<-6 && z>-19 && z<-5) continue;                      // house + yard clearing
+    if(trees.some(t=>Math.hypot(t.x-x, t.z-z) < 9)) continue;         // spacing (huge canopies!)
+    trees.push({x, z, s:2.0+rnd()*1.3, phase:rnd()*TAU});             // HUGE trees
+  }
+  for(const t of trees) addCollider(t.x, t.z, 0.55*t.s);
+})();
+/* The big house: hollow walls (door opening in the front wall) + furniture.
+   Wall specs double as box colliders so you can walk in but not through walls.
+   The lintel over the door is visual only (no collider) so the doorway stays open. */
+const HOUSE_WALLS = [
+  {cx:HOUSE.x-3.55, cy:3.5, cz:HOUSE.z+4.7, sx:4.9, sy:7, sz:0.6, solid:true},   // front-left of door
+  {cx:HOUSE.x+3.55, cy:3.5, cz:HOUSE.z+4.7, sx:4.9, sy:7, sz:0.6, solid:true},   // front-right of door
+  {cx:HOUSE.x, cy:6.3, cz:HOUSE.z+4.7, sx:2.2, sy:1.4, sz:0.6, solid:false},     // lintel over door
+  {cx:HOUSE.x, cy:3.5, cz:HOUSE.z-4.7, sx:12, sy:7, sz:0.6, solid:true},          // back wall
+  {cx:HOUSE.x-5.7, cy:3.5, cz:HOUSE.z, sx:0.6, sy:7, sz:8.8, solid:true},         // left wall
+  {cx:HOUSE.x+5.7, cy:3.5, cz:HOUSE.z, sx:0.6, sy:7, sz:8.8, solid:true},         // right wall
+];
+for(const w of HOUSE_WALLS){
+  if(!w.solid) continue;
+  colliders.push({box:true, minX:w.cx-w.sx/2, maxX:w.cx+w.sx/2, minZ:w.cz-w.sz/2, maxZ:w.cz+w.sz/2});
+}
+addCollider(HOUSE.x+0.5, HOUSE.z+0.8, 1.9);   // table
+addCollider(HOUSE.x-3.4, HOUSE.z-3.0, 2.2);   // bed
+addCollider(HOUSE.x+5.0, HOUSE.z-2, 1.2);     // bookshelf
+addCollider(HOUSE.x+3.2, HOUSE.z-4.6, 1.6);   // fireplace
+(function boardColliders(){
+  const R = [Math.cos(LB.yaw), -Math.sin(LB.yaw)];
+  for(const off of [-5,-2.5,0,2.5,5]) addCollider(LB.x+R[0]*off, LB.z+R[1]*off, 0.8);
+})();
+/* Camera occlusion: raycast the view ray against house walls/roof and pull
+   the camera in close when a wall would block the player (e.g. inside the
+   house), so the interior stays visible and playable. */
+const CAM_BLOCKERS = [];
+for(const w of HOUSE_WALLS){
+  if(!w.solid) continue;
+  CAM_BLOCKERS.push({minX:w.cx-w.sx/2, maxX:w.cx+w.sx/2, minY:w.cy-w.sy/2, maxY:w.cy+w.sy/2, minZ:w.cz-w.sz/2, maxZ:w.cz+w.sz/2});
+}
+CAM_BLOCKERS.push({minX:HOUSE.x-6.8, maxX:HOUSE.x+6.8, minY:6.9, maxY:7.6, minZ:HOUSE.z-5.8, maxZ:HOUSE.z+5.8}); // roof slab
+CAM_BLOCKERS.push({minX:HOUSE.x-1.1, maxX:HOUSE.x+1.1, minY:5.6, maxY:7, minZ:HOUSE.z+4.4, maxZ:HOUSE.z+5}); // door lintel (visual blocker for the camera)
+function occludeCamera(o, d, maxDist){
+  let best = maxDist, hit = false;
+  for(const b of CAM_BLOCKERS){
+    let tmin = 0, tmax = maxDist, ok = true;
+    const axes = [[o[0], d[0], b.minX, b.maxX], [o[1], d[1], b.minY, b.maxY], [o[2], d[2], b.minZ, b.maxZ]];
+    for(const ax of axes){
+      const oo = ax[0], dd = ax[1], mn = ax[2], mx = ax[3];
+      if(Math.abs(dd) < 1e-6){ if(oo < mn || oo > mx){ ok = false; break; } }
+      else{
+        let t1 = (mn-oo)/dd, t2 = (mx-oo)/dd;
+        if(t1 > t2){ const tmp = t1; t1 = t2; t2 = tmp; }
+        if(t1 > tmin) tmin = t1;
+        if(t2 < tmax) tmax = t2;
+        if(tmin > tmax){ ok = false; break; }
+      }
+    }
+    if(ok && tmin > 0.05 && tmin < best){ best = tmin; hit = true; }
+  }
+  // player inside the house footprint: keep the camera in the room with them
+  if(Math.abs(o[0]-HOUSE.x) < 6.3 && Math.abs(o[2]-HOUSE.z) < 5.3 && o[1] < 7){
+    best = Math.min(best, 5.5); hit = true;
+  }
+  return hit ? Math.max(2.0, best*0.92) : maxDist;
+}
+function segmentHitsBlocker(o, tg){
+  const d = [tg[0]-o[0], tg[1]-o[1], tg[2]-o[2]];
+  for(const b of CAM_BLOCKERS){
+    let tmin = 0.02, tmax = 1, ok = true;
+    const axes = [[o[0], d[0], b.minX, b.maxX], [o[1], d[1], b.minY, b.maxY], [o[2], d[2], b.minZ, b.maxZ]];
+    for(const ax of axes){
+      const oo = ax[0], dd = ax[1], mn = ax[2], mx = ax[3];
+      if(Math.abs(dd) < 1e-9){ if(oo < mn || oo > mx){ ok = false; break; } }
+      else{
+        let t1 = (mn-oo)/dd, t2 = (mx-oo)/dd;
+        if(t1 > t2){ const tmp = t1; t1 = t2; t2 = tmp; }
+        if(t1 > tmin) tmin = t1;
+        if(t2 < tmax) tmax = t2;
+        if(tmin > tmax){ ok = false; break; }
+      }
+    }
+    if(ok) return true;
+  }
+  return false;
+}
+function drawTree(tr){
+  const s = tr.s, ph = tr.phase;
+  const c = Math.cos(ph), sn = Math.sin(ph);
+  // studded trunk: main post + 2 collar rings
+  queueBox([tr.x, 0.9*s, tr.z], [0.72*s, 1.8*s, 0.72*s], ph, "#7a5230");
+  queueBox([tr.x, 0.55*s, tr.z], [0.92*s, 0.28*s, 0.92*s], ph, "#8a5f36");
+  queueBox([tr.x, 1.35*s, tr.z], [0.92*s, 0.28*s, 0.92*s], ph, "#8a5f36");
+  // canopy: 3 stacked blocky layers
+  const layers = [[2.6,1.1,2.6,2.15],[2.0,0.95,2.0,3.0],[1.35,0.8,1.35,3.75]];
+  for(const L of layers) queueBox([tr.x, L[3]*s, tr.z], [L[0]*s, L[1]*s, L[2]*s], ph, "#3e9e3e");
+  // blocky studs on top of the canopy
+  for(const dx of [-0.4,0,0.4]) for(const dz of [-0.4,0,0.4]){
+    const ox = (dx*c + dz*sn)*s, oz = (-dx*sn + dz*c)*s;
+    queueBox([tr.x+ox, 4.26*s, tr.z+oz], [0.34*s, 0.22*s, 0.34*s], ph, "#55b84e");
+  }
+}
+function drawHouse(){
+  const hx = HOUSE.x, hz = HOUSE.z;
+  const WALL = "#ead9b8", TRIM = "#b8452f", TRIM2 = "#cf5a3c", WOOD = "#7a5230", GLASS = "#9fd8ff";
+  for(const w of HOUSE_WALLS) queueBox([w.cx, w.cy, w.cz], [w.sx, w.sy, w.sz], 0, WALL);
+  // door frame trim (the doorway itself is the gap in the front wall)
+  queueBox([hx-1.32, 2.8, hz+4.78], [0.4, 5.6, 0.85], 0, WOOD);
+  queueBox([hx+1.32, 2.8, hz+4.78], [0.4, 5.6, 0.85], 0, WOOD);
+  queueBox([hx, 5.78, hz+4.78], [3.05, 0.4, 0.85], 0, WOOD);
+  // windows with cross frames
+  const win = (cx, cy, cz, s, axis) => {
+    if(axis==="z"){
+      queueBox([cx, cy, cz], [s, s, 0.16], 0, GLASS, 0, 0, 1.0);
+      const zo = cz>hz ? 0.06 : -0.06;
+      queueBox([cx, cy, cz+zo], [0.16, s, 0.08], 0, WOOD, 0, 0, 0.85);
+      queueBox([cx, cy, cz+zo+0.01], [s, 0.16, 0.08], 0, WOOD, 0, 0, 0.85);
+    }else{
+      queueBox([cx, cy, cz], [0.16, s, s], 0, GLASS, 0, 0, 1.0);
+      const xo = cx>hx ? 0.06 : -0.06;
+      queueBox([cx+xo, cy, cz], [0.08, s, 0.16], 0, WOOD, 0, 0, 0.85);
+      queueBox([cx+xo+0.01, cy, cz], [0.08, 0.16, s], 0, WOOD, 0, 0, 0.85);
+    }
+  };
+  win(hx-3.6, 4.3, hz+5.02, 1.7, "z"); win(hx+3.6, 4.3, hz+5.02, 1.7, "z");
+  win(hx-3.6, 4.3, hz-5.02, 1.7, "z"); win(hx+3.6, 4.3, hz-5.02, 1.7, "z");
+  win(hx-6.02, 4.3, hz-1.5, 1.7, "x"); win(hx+6.02, 4.3, hz+1.5, 1.7, "x");
+  // porch + stepping-stone path to the door
+  queueBox([hx, 0.15, hz+6.1], [3.4, 0.3, 2.2], 0, "#c9b18a");
+  for(const dx of [-1.1, 0, 1.1]) queueBox([hx+dx, 0.38, hz+6.1], [0.45, 0.18, 0.45], 0, "#dcc79c");
+  for(const dz of [8.2, 10.2, 12.2]) queueBox([hx, 0.1, hz+dz], [2.2, 0.2, 1.5], 0, "#d8c49c");
+  // huge studded roof slab + chimney
+  queueBox([hx, 7.28, hz], [13.6, 0.6, 11.6], 0, TRIM);
+  for(let gx=-6; gx<=6.01; gx+=1.35) for(let gz=-4.5; gz<=4.51; gz+=1.35)
+    queueBox([hx+gx, 7.72, hz+gz], [0.55, 0.26, 0.55], 0, TRIM2);
+  queueBox([hx-4, 8.6, hz-3], [1.1, 2.4, 1.1], 0, "#9a6a55");
+  queueBox([hx-4, 9.92, hz-3], [0.6, 0.26, 0.6], 0, "#b08264");
+  /* ---- furniture inside the walk-in interior ---- */
+  queueBox([hx+0.5, 0.08, hz+0.8], [5, 0.16, 3.6], 0, "#b8452f");                    // rug
+  queueBox([hx+0.5, 0.13, hz+0.8], [3.6, 0.18, 2.4], 0, "#cf5a3c");
+  const tx = hx+0.5, tz = hz+0.8;                                                    // table
+  queueBox([tx, 2.2, tz], [3.4, 0.28, 2.1], 0, WOOD);
+  for(const dx of [-1.4, 1.4]) for(const dz of [-0.8, 0.8])
+    queueBox([tx+dx, 1.03, tz+dz], [0.3, 2.06, 0.3], 0, WOOD);
+  queueBox([tx+0.4, 2.62, tz], [0.55, 0.55, 0.55], 0, "#22b8cf");                    // vase cube
+  queueBox([tx+0.4, 3.05, tz], [0.45, 0.4, 0.45], 0, "#3e9e3e");                     // plant cube
+  const chair = (cx, cz, backDz) => {
+    queueBox([cx, 1.28, cz], [1.0, 0.2, 1.0], 0, "#0e7c86");
+    queueBox([cx, 0.6, cz], [0.7, 1.16, 0.7], 0, WOOD);
+    queueBox([cx, 2.15, cz+backDz], [1.0, 1.5, 0.18], 0, "#0e7c86");
+  };
+  chair(tx-0.9, tz-1.95, -0.42); chair(tx+0.9, tz-1.95, -0.42);
+  chair(tx-0.9, tz+1.95, 0.42);  chair(tx+0.9, tz+1.95, 0.42);
+  const bx = hx-3.4, bz = hz-3.0;                                                    // bed, back-left
+  queueBox([bx, 0.9, bz], [3.6, 1.0, 4.2], 0, WOOD);
+  queueBox([bx, 1.6, bz], [3.3, 0.5, 3.9], 0, "#dbeafe");
+  queueBox([bx, 1.78, bz+0.6], [3.3, 0.3, 2.4], 0, "#b8452f");
+  queueBox([bx, 1.95, bz-1.45], [1.7, 0.4, 1.0], 0, "#ffffff");
+  queueBox([bx, 1.9, bz-1.95], [3.6, 2.8, 0.3], 0, WOOD);
+  queueBox([hx+5.0, 2.3, hz-2], [0.7, 4.6, 3.4], 0, WOOD);                           // bookshelf, right wall
+  const bookCols = ["#e74c3c","#f59e0b","#3b82f6","#22c55e","#a855f7"];
+  let bi = 0;
+  for(const by of [1.15, 2.35, 3.55]) for(let bzo=-1.25; bzo<=1.26; bzo+=0.62)
+    queueBox([hx+4.55, by, hz-2+bzo], [0.3, 0.95, 0.45], 0, bookCols[bi++%bookCols.length], 0, 0, 1.1);
+  queueBox([hx+3.2, 1.8, hz-5.0], [2.8, 3.6, 0.9], 0, "#9a6a55");                     // fireplace, back wall
+  queueBox([hx+3.2, 1.05, hz-4.5], [1.4, 1.7, 0.25], 0, "#2a1c12");
+  queueBox([hx+3.2, 3.75, hz-4.85], [3.2, 0.3, 1.1], 0, WOOD);
+}
+const LB_W = 12, LB_H = 5, LB_CY = 3.9;
+function drawLeaderboard(){
+  const yaw = LB.yaw, cy = LB_CY;
+  const R = [Math.cos(yaw), -Math.sin(yaw)];
+  const F = [Math.sin(yaw), Math.cos(yaw)];
+  for(const off of [-5,-2.5,0,2.5,5])
+    queueBox([LB.x+R[0]*off, 1.7, LB.z+R[1]*off], [0.55, 3.4, 0.55], yaw, "#6b4a2f");
+  queueBox([LB.x, cy, LB.z], [LB_W, LB_H, 0.5], yaw, "#16283f");
+  queueBox([LB.x, cy+LB_H/2+0.18, LB.z], [LB_W+0.6, 0.36, 0.7], yaw, "#f59e0b");
+  queueBox([LB.x, cy-LB_H/2-0.18, LB.z], [LB_W+0.6, 0.36, 0.7], yaw, "#f59e0b");
+  const fo = 0.28;
+  const C = (rx, ry) => project([LB.x+R[0]*rx+F[0]*fo, cy+ry, LB.z+R[1]*rx+F[1]*fo]);
+  const tl = C(-LB_W/2, LB_H/2), tr = C(LB_W/2, LB_H/2), bl = C(-LB_W/2, -LB_H/2);
+  if(!tl || !tr || !bl) return;
+  const toCamX = camPos[0]-LB.x, toCamZ = camPos[2]-LB.z, tl2 = Math.hypot(toCamX, toCamZ)||1;
+  if((F[0]*toCamX + F[1]*toCamZ)/tl2 < 0.2) return; // only when the front faces us
+  // hide the text if a tree canopy sits between the camera and the board
+  for(const tr2 of trees){
+    const vx = LB.x-camPos[0], vz = LB.z-camPos[2];
+    const wx = tr2.x-camPos[0], wz = tr2.z-camPos[2];
+    const vv = vx*vx + vz*vz || 1;
+    const tt = clamp((wx*vx + wz*vz)/vv, 0, 1);
+    const px = camPos[0]+vx*tt, pz = camPos[2]+vz*tt;
+    if(Math.hypot(tr2.x-px, tr2.z-pz) < 1.5*tr2.s && Math.hypot(wx, wz) < Math.hypot(vx, vz)-1) return;
+  }
+  if(segmentHitsBlocker(camPos, [LB.x, LB_CY, LB.z])) return; // house between camera and board
+  lbQueue.push({tl, tr, bl, w:LB_W, h:LB_H});
+}
+const FONT_STACK = "'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif";
+function drawLeaderboardText(lb){
+  const tl = lb.tl, tr = lb.tr, bl = lb.bl, w = lb.w, h = lb.h;
+  ctx.save();
+  ctx.setTransform((tr.x-tl.x)/w, (tr.y-tl.y)/w, (bl.x-tl.x)/h, (bl.y-tl.y)/h, tl.x, tl.y);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffd23e";
+  ctx.font = "900 "+(h*0.17)+"px "+FONT_STACK;
+  ctx.fillText("🏆 MOST ROLLED", w/2, h*0.17);
+  ctx.fillStyle = "rgba(255,210,62,.85)";
+  ctx.fillRect(w*0.11, h*0.29, w*0.78, h*0.025);
+  const label = "#1  " + (S.name||"BlockyHero");
+  let fs = h*0.16;
+  ctx.font = "900 "+fs+"px "+FONT_STACK;
+  const tw = ctx.measureText(label).width;
+  if(tw > w*0.88){ fs *= (w*0.88)/tw; ctx.font = "900 "+fs+"px "+FONT_STACK; }
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(label, w/2, h*0.47);
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "900 "+(h*0.145)+"px "+FONT_STACK;
+  ctx.fillText(fmt(S.rolls)+" ROLLS", w/2, h*0.65);
+  ctx.fillStyle = "#9fc3ee";
+  ctx.font = "800 "+(h*0.09)+"px "+FONT_STACK;
+  ctx.fillText("👑 THE ONE AND ONLY", w/2, h*0.83);
+  ctx.restore();
+}
+
 /* ---------------- PLAYER ---------------- */
 const P = {
   x:0, z:2, y:0, vy:0, vx:0, vz:0,
   yaw: cam.yaw+Math.PI, walkPhase:0, grounded:true, speedMag:0
 };
-const WALK_SPEED = 8.2, SPRINT_MULT = 1.5, GRAV = 30, JUMP_V = 10.6, BOUND = 23.2;
+const WALK_SPEED = 8.2, SPRINT_MULT = 1.5, GRAV = 30, JUMP_V = 10.6, BOUND = 35.2;
 const SKIN = "#f5cd30", PANTS = "#a4bd47";
 
 function feetWorldLocal(lx,ly,lz,yaw,groupY){
@@ -724,9 +994,18 @@ function drawCharacter(t, renderYaw){
   queueBox(headC,[1.7,1.5,1.5],renderYaw,SKIN);
   // face (classic smile) on +Z of head
   const fz = 0.76;
+  // eyes drawn in their own pass (like the smile) — coplanar boxes in the
+  // painter-sorted queue flicker in/out at glancing angles (flickering eyes)
   for(const ex of [-0.42,0.42]){
-    const eC = feetWorldLocal(ex,4.62, fz, renderYaw, gY);
-    queueBox(eC,[0.18,0.32,0.05],renderYaw,"#1a1a1a",0,0,0.9);
+    const eq = [
+      feetWorldLocal(ex-0.09,4.78,fz+0.03,renderYaw,gY),
+      feetWorldLocal(ex+0.09,4.78,fz+0.03,renderYaw,gY),
+      feetWorldLocal(ex+0.09,4.46,fz+0.03,renderYaw,gY),
+      feetWorldLocal(ex-0.09,4.46,fz+0.03,renderYaw,gY)
+    ];
+    const scr = eq.map(project);
+    if(scr.some(p=>!p)) continue;
+    eyeQueue.push({pts:scr, fill:"#1a1a1a"});
   }
   // smile arc — drawn in a separate pass after the sorted faces (see render):
   // a coplanar feature's average depth loses the painter sort against the
@@ -1093,11 +1372,35 @@ function rollOutcome(){
   }
   return AURAS[AURAS.length-1];
 }
+/* Roll-cycle banner: flashes aura names slot-machine style while rolling.
+   With one aura in the pool that means COMMON over and over — exactly the
+   vibe. Tempo decelerates as the reveal approaches. */
+const ROLL_CYCLE_SUBS = ["Rolling…","1 in 2","Rolling…","Common","1 in 2","Rolling…"];
+let rollCycleNext = 0, rollCycleIdx = 0;
+function cycleWords(){
+  const arr = [];
+  for(const a of AURAS) arr.push(a.name.toUpperCase()+"!", a.name, a.name.toLowerCase()+"!", "✨ "+a.name+" ✨");
+  return arr.length ? arr : ["COMMON!"];
+}
+function showRollCycle(){
+  const words = cycleWords();
+  rollCycleIdx = (rollCycleIdx+1)%words.length;
+  const nm = $("rollCycleName");
+  nm.textContent = words[rollCycleIdx];
+  $("rollCycleSub").textContent = ROLL_CYCLE_SUBS[rollCycleIdx%ROLL_CYCLE_SUBS.length];
+  const sc = 0.9+Math.random()*0.28, rot = (Math.random()*6-3).toFixed(1);
+  nm.style.transform = "scale("+sc.toFixed(2)+") rotate("+rot+"deg)";
+  $("rollCycle").classList.add("show");
+}
+function hideRollCycle(){ $("rollCycle").classList.remove("show"); }
 function startRoll(){
   if(modalOpen || rollAnim.active) return;
   ensureAudio();
   rollAnim.active = true; rollAnim.progress = 0; rollAnim.revealed = false;
   rollAnim.start = performance.now();
+  rollCycleIdx = 0;
+  showRollCycle();
+  rollCycleNext = performance.now() + 80;
   const btn = $("rollBtn");
   btn.disabled = true;
   btn.classList.add("rolling");
@@ -1108,6 +1411,7 @@ function startRoll(){
 function finishReveal(){
   const aura = rollOutcome();
   revealUntil = performance.now() + 2300;
+  hideRollCycle();
   const isNew = !S.inventory[aura.id];
   S.inventory[aura.id] = (S.inventory[aura.id]||0) + 1;
   S.rolls++;
@@ -1128,6 +1432,7 @@ function finishReveal(){
 }
 function endRoll(){
   rollAnim.active = false; rollAnim.progress = 0;
+  hideRollCycle();
   const btn = $("rollBtn");
   btn.disabled = false;
   btn.classList.remove("rolling");
@@ -1352,6 +1657,10 @@ function update(dt, t){
   // roll timeline
   if(rollAnim.active){
     rollAnim.progress = clamp((performance.now()-rollAnim.start)/(ROLL_DUR*1000),0,1);
+    if(!rollAnim.revealed && performance.now()>=rollCycleNext){
+      showRollCycle();
+      rollCycleNext = performance.now() + lerp(55, 240, rollAnim.progress); // slot decel
+    }
     if(rollAnim.progress>=0.78 && !rollAnim.revealed){
       rollAnim.revealed = true;
       finishReveal();
@@ -1387,6 +1696,28 @@ function update(dt, t){
   const ox=P.x, oz=P.z;
   P.x += P.vx*dt; P.z += P.vz*dt;
   P.x = clamp(P.x,-BOUND,BOUND); P.z = clamp(P.z,-BOUND,BOUND);
+  // solid props: push the player out of tree/post circles and house wall boxes
+  for(const c of colliders){
+    if(c.box){
+      const nx = clamp(P.x, c.minX, c.maxX), nz = clamp(P.z, c.minZ, c.maxZ);
+      const dx = P.x-nx, dz = P.z-nz, d2 = dx*dx + dz*dz, pr = 0.6;
+      if(d2 > 0.0001){
+        if(d2 < pr*pr){ const d = Math.sqrt(d2); P.x = nx + dx/d*pr; P.z = nz + dz/d*pr; }
+      }else{ // inside the wall box — pop out through the nearest face
+        const l = P.x-c.minX, r = c.maxX-P.x, t = P.z-c.minZ, b = c.maxZ-P.z;
+        const m = Math.min(l, r, t, b);
+        if(m===l) P.x = c.minX-pr; else if(m===r) P.x = c.maxX+pr;
+        else if(m===t) P.z = c.minZ-pr; else P.z = c.maxZ+pr;
+      }
+    }else{
+      const dx = P.x-c.x, dz = P.z-c.z, minD = c.r+0.75;
+      const d2 = dx*dx + dz*dz;
+      if(d2 < minD*minD){
+        if(d2 > 0.0001){ const d = Math.sqrt(d2); P.x = c.x + dx/d*minD; P.z = c.z + dz/d*minD; }
+        else { P.x = c.x + minD; } // exactly on centre — pop out sideways
+      }
+    }
+  }
   const moved = Math.hypot(P.x-ox, P.z-oz);
   if(moved>0 && P.grounded){
     S.daily.steps += moved;
@@ -1452,6 +1783,8 @@ function render(t){
 
   faceQueue.length = 0;
   smileQueue.length = 0;
+  eyeQueue.length = 0;
+  lbQueue.length = 0;
   // clouds (no per-frame drift here; update() already moved them — draw static positions)
   for(const cl of clouds){
     const cp = project([cl.x, cl.y, cl.z]);
@@ -1459,12 +1792,10 @@ function render(t){
     for(const b of cl.blocks)
       queueBox([cl.x+b.dx, cl.y+b.dy, cl.z+b.dz],[b.sx,b.sy,b.sz],0,"#ffffff",0,0,1.7);
   }
-  let renderYaw = P.yaw;
-  if(rollAnim.active){
-    const rp = rollAnim.progress;
-    const ease = 1-Math.pow(1-rp,2);
-    renderYaw = P.yaw + ease*TAU*2;
-  }
+  for(const tr of trees) drawTree(tr);
+  drawHouse();
+  drawLeaderboard();
+  const renderYaw = P.yaw; // no spin during rolls — the roll-cycle banner does the shuffling
   const effY = P.y + rollBounceY();
   const savedY = P.y; P.y = effY;
   const headC = drawCharacter(t, renderYaw);
@@ -1487,10 +1818,14 @@ function render(t){
     const tx = camPos[0]-P.x, tz = camPos[2]-P.z;
     const tl = Math.hypot(tx,tz)||1;
     if((fx*tx+fz2*tz)/tl > 0.2){
+      for(const s of eyeQueue) drawPoly(s.pts, s.fill);
       for(const s of smileQueue) drawPoly(s.pts, s.fill);
     }
     smileQueue.length = 0;
+    eyeQueue.length = 0;
   }
+  for(const lb of lbQueue) drawLeaderboardText(lb);
+  lbQueue.length = 0;
 
   drawMistAura(t);
   drawParts();
@@ -1498,7 +1833,7 @@ function render(t){
   // nametag
   const tagPos = project([P.x, effY+6.05, P.z]);
   const tag = $("nameTag");
-  if(tagPos && performance.now()>=revealUntil && tagPos.x>-80 && tagPos.x<W+80 && tagPos.y>-40 && tagPos.y<H+40){
+  if(tagPos && !rollAnim.active && performance.now()>=revealUntil && tagPos.x>-80 && tagPos.x<W+80 && tagPos.y>-40 && tagPos.y<H+40){
     tag.style.opacity = "1";
     tag.style.transform = "translate("+tagPos.x+"px,"+tagPos.y+"px) translate(-50%,-100%)";
   }else{
