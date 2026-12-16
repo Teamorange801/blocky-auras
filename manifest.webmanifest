@@ -1,0 +1,14 @@
+{
+  "name": "Blocky Auras!",
+  "short_name": "Blocky Auras",
+  "description": "Third-person blocky avatar game on a green stud baseplate. Roll for Common (1 in 2), the white misty aura!",
+  "start_url": ".",
+  "scope": ".",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#79c7ee",
+  "theme_color": "#79c7ee",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

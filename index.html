@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#79c7ee">
+<meta name="description" content="Blocky Auras — a third-person blocky avatar game on a green stud baseplate. Roll for Common (1 in 2), the white misty aura, equip it, and shine!">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blocky Auras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>BLOCKY AURAS! — Roll for Common (1 in 2)</title>
+<style>
+  :root{
+    --navy:#101b30; --navy2:#182a47; --line:#ffffff38;
+    --green:#37c94a; --green-d:#1c8a2c; --gold:#ffc531; --sky:#79c7ee;
+    --common:#e8edf2; --text:#fff; --muted:#b9cbe4;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+  body{
+    font-family:"Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:#79c7ee;color:var(--text);overscroll-behavior:none;touch-action:none;
+    user-select:none;-webkit-user-select:none;
+  }
+  button{font-family:inherit;}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;}
+  #game.dragging{cursor:grabbing;}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
+    box-shadow:inset 0 0 120px 18px rgba(10,30,60,.22);}
+
+  /* ===================== HUD ===================== */
+  .hud{position:fixed;z-index:10;pointer-events:none;}
+  .hud button,.hud .chip{pointer-events:auto;}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;background:rgba(13,25,46,.78);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:900;
+    font-size:14px;letter-spacing:.3px;backdrop-filter:blur(6px);white-space:nowrap;
+    box-shadow:0 3px 0 rgba(0,0,0,.28);
+  }
+  .chip small{color:var(--muted);font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;}
+  .top-left{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+  .logo{
+    background:linear-gradient(180deg,#233a63,rgba(13,25,46,.88));border:1px solid var(--line);
+    border-radius:18px;padding:9px 15px 8px;box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1;
+  }
+  .logo .t{font-size:clamp(18px,3.2vw,26px);font-weight:900;letter-spacing:.5px;text-shadow:0 2px 0 #0009;}
+  .logo .t .y{color:#ffd23e;}
+  .logo .s{display:block;font-size:9.5px;letter-spacing:2.6px;color:#9fd8ff;font-weight:900;margin-top:4px;}
+  .stat-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .chip.rolls{color:#ffe27a;border-color:#8a6d1c99;background:rgba(46,34,4,.8);}
+  .chip.aura-chip{color:#fff;}
+  .chip.aura-chip .dot{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#c7d2e0);box-shadow:0 0 9px #ffffffcc;flex:none;}
+  .chip.aura-chip.none .dot{background:#5b6b82;box-shadow:none;}
+  .top-right{
+    top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+    display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;
+  }
+  .menu-btn{
+    position:relative;border:1px solid var(--line);cursor:pointer;color:#fff;font-weight:900;
+    background:linear-gradient(180deg,#28436e,#132740);border-radius:14px;padding:11px 15px;
+    font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.38),inset 0 1px 0 #ffffff2e;
+    display:inline-flex;align-items:center;gap:7px;transition:transform .07s,filter .12s;min-height:46px;
+  }
+  .menu-btn:hover{filter:brightness(1.15);}
+  .menu-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.38);}
+  .icon-btn{
+    width:46px;height:46px;border-radius:14px;border:1px solid var(--line);cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,#28436e,#132740);font-size:20px;line-height:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.38),inset 0 1px 0 #ffffff2e;display:inline-grid;place-items:center;
+    transition:transform .07s,filter .12s;
+  }
+  .icon-btn:hover{filter:brightness(1.15);}
+  .icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.38);}
+  .icon-col{display:flex;flex-direction:column;gap:8px;}
+
+  /* nametag */
+  #nameTag{
+    position:fixed;z-index:5;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;
+    text-align:center;will-change:transform;transition:opacity .15s;
+  }
+  #nameTag .nm{
+    display:inline-block;background:rgba(10,20,38,.78);border:1px solid #ffffff40;border-radius:10px;
+    padding:4px 10px 5px;font-weight:900;font-size:14px;text-shadow:0 1px 2px #000;white-space:nowrap;
+  }
+  #nameTag .au{display:block;font-size:10.5px;font-weight:900;letter-spacing:1px;color:#eef4fb;text-transform:uppercase;margin-top:2px;text-shadow:0 1px 3px #000c;}
+  #nameTag .au:empty{display:none;}
+
+  /* bottom-right actions */
+  .actions{
+    right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:11;
+  }
+  #jumpBtn{
+    width:66px;height:66px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#7cc4ff,#2563eb 78%);font-size:13px;font-weight:900;
+    box-shadow:0 5px 0 #1e3a8a,0 8px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    transition:transform .07s;line-height:1.05;text-shadow:0 1px 2px #0009;
+  }
+  #jumpBtn .arr{font-size:24px;line-height:.9;}
+  #jumpBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e3a8a;}
+  #rollBtn{
+    border:none;cursor:pointer;border-radius:22px;padding:15px 34px 13px;color:#fff;min-width:196px;min-height:74px;
+    background:linear-gradient(180deg,#69e87e,#22b83c 55%,#149b2b);
+    box-shadow:0 7px 0 #0c6b1d,0 14px 28px rgba(0,0,0,.4),inset 0 2px 0 #ffffff66;
+    font-size:27px;font-weight:900;letter-spacing:1.5px;text-shadow:0 2px 0 #0007;line-height:1.05;
+    transition:transform .07s,filter .12s;
+  }
+  #rollBtn small{display:block;font-size:11.5px;font-weight:900;letter-spacing:1.6px;color:#eaffed;text-shadow:0 1px 0 #0006;margin-top:3px;}
+  #rollBtn:hover:not(:disabled){filter:brightness(1.07);}
+  #rollBtn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #0c6b1d,0 6px 14px rgba(0,0,0,.35),inset 0 2px 0 #ffffff66;}
+  #rollBtn:disabled{opacity:.75;cursor:wait;}
+  #rollBtn.rolling{animation:rollPulse .5s ease-in-out infinite alternate;}
+  @keyframes rollPulse{from{filter:brightness(.95);}to{filter:brightness(1.18);}}
+
+  /* joystick (touch) */
+  #joyBase{
+    position:fixed;z-index:11;left:max(16px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));
+    width:128px;height:128px;border-radius:50%;display:none;pointer-events:auto;touch-action:none;
+    background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.14),rgba(10,25,45,.4));
+    border:2px solid #ffffff44;box-shadow:0 6px 20px rgba(0,0,0,.3),inset 0 0 24px #00000033;
+  }
+  #joyKnob{
+    position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%,#ffffffd9,#c9d8ec 60%,#93a9c4);
+    border:2px solid #ffffff88;box-shadow:0 4px 10px rgba(0,0,0,.4);
+  }
+  #joyBase .jlabel{position:absolute;inset:auto 0 7px;text-align:center;font-size:9.5px;font-weight:900;letter-spacing:2px;color:#ffffffdd;text-shadow:0 1px 3px #000;}
+  body.coarse #joyBase{display:block;}
+  body.coarse .keys-hint{display:none;}
+  body.coarse .touch-hint{display:none;}
+
+  .keys-hint{
+    bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;
+    background:rgba(13,25,46,.72);border:1px solid var(--line);border-radius:999px;padding:8px 18px;
+    font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;backdrop-filter:blur(5px);
+  }
+  .keys-hint b{color:#fff;background:#ffffff22;border-radius:6px;padding:1px 7px;font-size:11.5px;box-shadow:0 2px 0 #00000055;}
+  .keys-hint .sp{margin:0 7px;opacity:.5;}
+  .touch-hint{
+    bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;display:none;
+    background:rgba(13,25,46,.66);border:1px solid var(--line);border-radius:999px;padding:7px 16px;
+    font-size:12px;font-weight:800;color:#dbeafe;white-space:nowrap;
+  }
+  /* (touch hint stays hidden — the welcome toast explains touch controls,
+      and a permanent pill would collide with the joystick / ROLL button) */
+
+  /* reveal banner */
+  #reveal{
+    position:fixed;z-index:20;left:50%;top:24%;transform:translate(-50%,-50%) scale(.6) rotate(-3deg);
+    text-align:center;opacity:0;pointer-events:none;width:min(92vw,560px);
+  }
+  #reveal.show{animation:revealPop 2.3s cubic-bezier(.2,1.5,.35,1) forwards;}
+  @keyframes revealPop{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-5deg);}
+    10%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(1.5deg);}
+    16%{transform:translate(-50%,-50%) scale(1) rotate(0deg);}
+    82%{opacity:1;transform:translate(-50%,-54%) scale(1);}
+    100%{opacity:0;transform:translate(-50%,-62%) scale(.96);}
+  }
+  #reveal .rarity{
+    display:inline-block;font-size:14px;font-weight:900;letter-spacing:3px;padding:6px 20px;border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#cbd5e1);color:#334155;border:2px solid #ffffff;
+    box-shadow:0 4px 0 rgba(0,0,0,.3),0 0 26px #ffffff88;text-transform:uppercase;text-shadow:none;
+  }
+  #reveal .rname{
+    font-size:clamp(38px,8vw,66px);font-weight:900;letter-spacing:1px;margin-top:10px;line-height:1;
+    color:#fff;-webkit-text-stroke:2px #334155;text-shadow:0 5px 0 #33415599,0 10px 30px #0009;
+  }
+  #reveal .rsub{font-size:clamp(14px,2.6vw,19px);font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #000a;margin-top:7px;}
+
+  /* toast */
+  #toast{
+    position:fixed;z-index:40;left:50%;bottom:118px;transform:translateX(-50%) translateY(12px);opacity:0;
+    background:rgba(10,22,42,.9);border:1px solid #ffffff45;border-radius:14px;padding:10px 18px;
+    font-weight:900;font-size:14px;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===================== MODALS / PANELS ===================== */
+  .overlay{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;
+    background:rgba(5,12,26,.62);backdrop-filter:blur(4px);touch-action:pan-y;
+  }
+  .card-modal{touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3d5a8a #0a1730;}
+  .card-modal::-webkit-scrollbar{width:8px;}
+  .card-modal::-webkit-scrollbar-track{background:#0a1730;border-radius:8px;}
+  .card-modal::-webkit-scrollbar-thumb{background:#3d5a8a;border-radius:8px;}
+  .overlay.hidden{display:none;}
+  .card-modal{
+    width:min(640px,100%);max-height:min(92vh,92dvh);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#223862,#12233f);border:2px solid #ffffff33;border-radius:24px;
+    padding:16px 20px 14px;box-shadow:0 26px 70px rgba(0,0,0,.65),inset 0 1px 0 #ffffff30;
+    animation:modalIn .22s cubic-bezier(.3,1.4,.4,1);
+  }
+  @keyframes modalIn{from{transform:scale(.88) translateY(14px);opacity:0;}to{transform:none;opacity:1;}}
+  .modal-head{display:flex;align-items:flex-start;gap:10px;}
+  .modal-head h2{margin:2px 0 2px;font-size:clamp(21px,4vw,27px);font-weight:900;letter-spacing:.4px;text-shadow:0 2px 0 #0008;}
+  .modal-head .sub{color:var(--muted);font-size:13px;font-weight:700;line-height:1.45;}
+  .close-x{
+    margin-left:auto;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+    background:#7f1d1d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 3px 0 #450a0a;line-height:1;
+  }
+  .close-x:active{transform:translateY(2px);box-shadow:none;}
+  .progress-row{display:flex;align-items:center;gap:10px;margin-top:13px;}
+  .progress-row .bar{flex:1;height:15px;border-radius:999px;background:#0a1730;border:1px solid #ffffff30;overflow:hidden;}
+  .progress-row .fill{height:100%;background:linear-gradient(90deg,#4ade80,#a3e635);border-radius:999px;transition:width .4s;}
+  .progress-row .lbl{font-weight:900;font-size:13px;white-space:nowrap;color:#d9f99d;}
+
+  .profile-row{
+    display:flex;gap:14px;align-items:center;margin-top:16px;background:rgba(7,16,34,.55);
+    border:1px solid #ffffff26;border-radius:18px;padding:10px 14px;flex-wrap:wrap;
+  }
+  .mini{width:52px;height:74px;flex:none;position:relative;}
+  .mini-head{
+    width:34px;height:28px;margin:0 auto;background:#f5cd30;border:2px solid #00000033;border-radius:6px;position:relative;
+  }
+  .mini-head .eye{position:absolute;top:11px;width:4px;height:7px;border-radius:2px;background:#191919;}
+  .mini-head .eye.l{left:8px;} .mini-head .eye.r{right:8px;}
+  .mini-head .smile{position:absolute;left:50%;top:19px;width:14px;height:8px;transform:translateX(-50%);border-bottom:3px solid #191919;border-radius:0 0 10px 10px;}
+  .mini-body{width:44px;height:24px;margin:2px auto 0;border-radius:4px;border:2px solid #00000028;}
+  .mini-legs{display:flex;gap:3px;width:44px;margin:2px auto 0;}
+  .mini-legs span{flex:1;height:18px;background:#a4bd47;border-radius:3px;border:1px solid #00000022;}
+  .profile-fields{flex:1;min-width:190px;}
+  .profile-fields label{font-size:10.5px;font-weight:900;letter-spacing:1.6px;color:#9fc3ee;text-transform:uppercase;}
+  .name-row{display:flex;gap:8px;margin-top:5px;}
+  #nameInput{
+    flex:1;min-width:0;background:#0a1730;border:1px solid #ffffff38;border-radius:11px;color:#fff;
+    font:inherit;font-weight:800;font-size:15px;padding:9px 12px;outline:none;
+  }
+  #nameInput:focus{border-color:#7dd3fc;}
+  .small-btn{
+    border:none;border-radius:11px;padding:9px 15px;font-weight:900;font-size:14px;cursor:pointer;color:#08250d;
+    background:linear-gradient(180deg,#7def8f,#22b83c);box-shadow:0 3px 0 #0c6b1d;white-space:nowrap;
+  }
+  .small-btn:active{transform:translateY(2px);box-shadow:none;}
+  .shirt-row{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap;}
+  .shirt-row .lbl2{font-size:11px;font-weight:900;letter-spacing:1px;color:#9fc3ee;}
+  .swatch{width:30px;height:30px;border-radius:9px;border:2px solid #ffffff55;cursor:pointer;padding:0;box-shadow:0 2px 0 #00000066;}
+  .swatch.sel{border-color:#fff;outline:2px solid #ffd23e;outline-offset:2px;}
+
+  .section-note{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:9px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-top:11px;}
+  .aura-card{
+    background:linear-gradient(180deg,#1a2f52,#0d1d38);border:2px solid #cbd5e1;border-radius:19px;
+    padding:12px 12px 11px;text-align:center;position:relative;box-shadow:0 0 18px #ffffff22,inset 0 1px 0 #ffffff26;
+  }
+  .aura-card.locked{border-color:#46597a;opacity:.72;filter:saturate(.35);}
+  .aura-card.equipped{border-color:#ffd23e;box-shadow:0 0 22px #ffd23e55,inset 0 1px 0 #ffffff30;}
+  .rarity-pill{
+    display:inline-block;font-size:10px;font-weight:900;letter-spacing:1.6px;padding:3px 11px;border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#cbd5e1);color:#334155;text-transform:uppercase;
+  }
+  .aura-orb{
+    width:66px;height:66px;margin:8px auto 6px;border-radius:50%;position:relative;
+    background:
+      radial-gradient(circle at 62% 68%,rgba(255,255,255,.9) 0 12%,transparent 34%),
+      radial-gradient(circle at 32% 62%,rgba(255,255,255,.85) 0 15%,transparent 38%),
+      radial-gradient(circle at 50% 42%,#ffffff 0 16%,rgba(255,255,255,.72) 42%,rgba(214,228,245,.28) 66%,transparent 78%);
+    filter:drop-shadow(0 0 16px rgba(255,255,255,.55));
+    animation:orbFloat 2.6s ease-in-out infinite;
+  }
+  @keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.04);}}
+  .aura-card.locked .aura-orb{filter:grayscale(1) brightness(.75);animation:none;}
+  .aura-name{font-weight:900;font-size:18px;margin-top:2px;text-shadow:0 2px 0 #0008;}
+  .aura-desc{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4;margin-top:3px;}
+  .aura-stats{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+  .aura-stats .st{background:#0a1730;border:1px solid #ffffff26;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:#dbeafe;}
+  .aura-stats .st b{color:#ffd23e;}
+  .equip-btn{
+    margin-top:9px;width:100%;border:none;border-radius:12px;padding:10px 8px;font-weight:900;font-size:15px;cursor:pointer;
+    background:linear-gradient(180deg,#5b8cff,#2563eb);color:#fff;box-shadow:0 4px 0 #1e3a8a;text-shadow:0 1px 1px #0006;
+  }
+  .equip-btn:active:not(:disabled){transform:translateY(3px);box-shadow:none;}
+  .equip-btn:disabled{opacity:.55;cursor:default;}
+  .equip-btn.equipped{background:linear-gradient(180deg,#ffe27a,#f59e0b);color:#4a2d00;text-shadow:none;}
+  .quest-list{display:flex;flex-direction:column;gap:10px;margin-top:15px;}
+  .quest{
+    display:flex;gap:12px;align-items:center;background:rgba(7,16,34,.55);border:1px solid #ffffff26;
+    border-radius:16px;padding:11px 13px;
+  }
+  .quest .qic{font-size:27px;flex:none;width:44px;height:44px;display:grid;place-items:center;background:#0a1730;border-radius:12px;border:1px solid #ffffff26;}
+  .quest .qmain{flex:1;min-width:0;}
+  .quest .qn{font-weight:900;font-size:15px;}
+  .quest .qd{font-size:12px;color:var(--muted);font-weight:700;line-height:1.4;margin-top:1px;}
+  .quest .qbar{height:9px;border-radius:999px;background:#0a1730;border:1px solid #ffffff2c;overflow:hidden;margin-top:7px;}
+  .quest .qfill{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px;transition:width .4s;}
+  .quest .qprog{font-size:11px;font-weight:900;color:#bfdbfe;margin-top:4px;}
+  .quest .reward{flex:none;text-align:center;}
+  .quest .reward .rw{display:block;background:#3a2a05;border:1px solid #f59e0b88;color:#ffd76a;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 9px;letter-spacing:.5px;}
+  .claim-btn{
+    margin-top:6px;border:none;border-radius:9px;padding:7px 13px;font-weight:900;font-size:12px;
+    background:#334155;color:#94a3b8;cursor:not-allowed;letter-spacing:1px;
+  }
+  .claim-btn.ready{
+    background:linear-gradient(180deg,#ffd23e,#f59e0b);color:#4a2d00;cursor:pointer;
+    box-shadow:0 3px 0 #92600a;animation:claimPulse .8s ease-in-out infinite alternate;
+  }
+  .claim-btn.ready:hover{filter:brightness(1.1);}
+  .claim-btn.ready:active{transform:translateY(2px);box-shadow:none;}
+  .claim-btn.claimed{background:#14532d;color:#86efac;cursor:default;}
+  @keyframes claimPulse{from{filter:brightness(1);}to{filter:brightness(1.18);}}
+  .reset-row{margin-top:18px;text-align:center;}
+  .danger-btn{
+    background:none;border:1px solid #7f1d1d;color:#fca5a5;border-radius:10px;padding:8px 16px;
+    font-weight:800;font-size:12.5px;cursor:pointer;
+  }
+  .danger-btn:hover{background:#450a0a;}
+  .danger-btn.armed{background:#b91c1c;color:#fff;border-color:#f87171;}
+
+  @media (max-width:620px){
+    .top-left{max-width:57vw;}
+    .logo{padding:7px 11px 6px;border-radius:13px;}
+    .logo .t{font-size:15px;}
+    .logo .s{display:none;}
+    .stat-row{flex-direction:column;align-items:flex-start;}
+    .stat-row .chip{font-size:11.5px;padding:7px 10px;}
+    .menu-btn{padding:10px 11px;font-size:14px;border-radius:12px;}
+    .menu-btn .lbl{display:none;}
+    .icon-btn{width:42px;height:42px;border-radius:12px;font-size:18px;}
+    #rollBtn{min-width:168px;font-size:23px;padding:13px 22px 11px;min-height:66px;}
+    #jumpBtn{width:60px;height:60px;}
+    .keys-hint{display:none;}
+    .cards{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:400px){
+    .cards{grid-template-columns:1fr;}
+    .chip{font-size:12px;padding:7px 11px;}
+  }
+  @media (pointer:coarse){
+    .touch-hint{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game" aria-label="Blocky Auras 3D world"></canvas>
+<div class="vignette"></div>
+
+<!-- nametag -->
+<div id="nameTag"><span class="nm" id="tagName">BlockyHero</span><span class="au" id="tagAura"></span></div>
+
+<!-- top HUD -->
+<div class="hud top-left">
+  <div class="logo">
+    <span class="t">🧱 BLOCKY <span class="y">AURAS!</span></span>
+    <span class="s">ROLL • EQUIP • SHINE</span>
+  </div>
+  <div class="stat-row">
+    <span class="chip rolls">🎲 <span id="hudRolls">0</span>&nbsp;<small>rolls</small></span>
+    <span class="chip aura-chip none" id="hudAuraChip"><span class="dot"></span><span id="hudAura">No aura — hit ROLL!</span></span>
+  </div>
+</div>
+
+<div class="hud top-right">
+  <button class="menu-btn" id="btnInventory" type="button">🎒 <span class="lbl">Inventory</span></button>
+  <button class="menu-btn" id="btnCollection" type="button">🏆 <span class="lbl">Collection</span></button>
+  <button class="menu-btn" id="btnQuests" type="button">📜 <span class="lbl">Daily Quests</span></button>
+  <span class="icon-col">
+    <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+    <button class="icon-btn" id="camBtn" type="button" title="Reset camera" aria-label="Reset camera">🎥</button>
+  </span>
+</div>
+
+<!-- touch joystick -->
+<div id="joyBase" aria-hidden="true"><div id="joyKnob"></div><div class="jlabel">MOVE</div></div>
+
+<!-- actions -->
+<div class="hud actions">
+  <button id="jumpBtn" type="button" aria-label="Jump"><span class="arr">⬆</span><span>JUMP</span></button>
+  <button id="rollBtn" type="button">🎲 ROLL!<small>COMMON • 1 IN 2</small></button>
+</div>
+
+<div class="hud keys-hint"><b>W A S D</b> move<span class="sp">•</span><b>Drag</b> look<span class="sp">•</span><b>Space</b> jump<span class="sp">•</span><b>R</b> roll<span class="sp">•</span><b>Shift</b> sprint</div>
+<div class="hud touch-hint">🕹️ Joystick to move • Drag to look • Tap ROLL!</div>
+
+<!-- reveal -->
+<div id="reveal" aria-live="polite">
+  <span class="rarity" id="revealRarity">COMMON</span>
+  <div class="rname" id="revealName">Common</div>
+  <div class="rsub" id="revealSub">NEW AURA!</div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<!-- panel modal -->
+<div class="overlay hidden" id="overlay">
+  <div class="card-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Inventory</h2>
+        <div class="sub" id="modalSub"></div>
+      </div>
+      <button class="close-x" id="closeModal" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   BLOCKY AURAS! — third-person blocky avatar on a green stud baseplate.
+   Base build: 1 aura (Common — the white misty aura, 1 in 2), roll button, inventory,
+   collection, and daily quests with claimable free-roll rewards.
+   To add more auras later: just add entries to AURAS below. The roll
+   picker, inventory, collection and save format already handle them.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const lerp = (a,b,t) => a+(b-a)*t;
+const fmt = n => Math.floor(n).toLocaleString("en-US");
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TAU = Math.PI*2;
+
+/* ---------------- AURA DATA (only one for now — by design) ---------------- */
+const AURAS = [
+  { id:"common", name:"Common", rarity:"Common", odds:2,
+    chanceLabel:"1 in 2", desc:"Soft white mist curls around you like morning fog. Simple. Clean. Classic." }
+];
+const AURA_BY_ID = {};
+AURAS.forEach(a => AURA_BY_ID[a.id] = a);
+const SHIRT_COLORS = [
+  {c:"#0e6fd8", n:"Classic Blue"}, {c:"#d83a0e", n:"Blox Red"}, {c:"#7a3fd8", n:"Grape"},
+  {c:"#0e9e4a", n:"Blox Green"}, {c:"#f59e0b", n:"Sunny Orange"}, {c:"#23272e", n:"Midnight"}
+];
+
+/* ---------------- SAVE ---------------- */
+const SAVE_KEY = "blockyAurasSaveV1";
+function todayStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function freshDaily(){ return {date:todayStr(), rolls:0, steps:0, jumps:0, claimed:{}}; }
+const DEFAULTS = {
+  name:"BlockyHero", shirt:"#0e6fd8", rolls:0,
+  inventory:{}, equipped:null, sound:true, daily:freshDaily()
+};
+let S = JSON.parse(JSON.stringify(DEFAULTS));
+try{
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(raw){
+    const p = JSON.parse(raw);
+    S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), p);
+    S.inventory = Object.assign({}, p.inventory||{});
+    S.daily = Object.assign(freshDaily(), p.daily||{});
+  }
+}catch(e){}
+if(!S.daily || S.daily.date !== todayStr()) S.daily = freshDaily();
+if(!S.daily.claimed || typeof S.daily.claimed!=="object") S.daily.claimed = {};
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------------- CANVAS ---------------- */
+const canvas = $("game"), ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1, dprScale = 1, camDistScale = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2) * dprScale;
+  W = window.innerWidth; H = window.innerHeight;
+  const aspect = W/Math.max(1,H);
+  camDistScale = aspect >= 1 ? 1 : clamp(1.12/aspect, 1, 1.85);
+  canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 60));
+
+/* ---------------- VEC HELPERS ---------------- */
+const sub3 = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const add3 = (a,b,s=1) => [a[0]+b[0]*s, a[1]+b[1]*s, a[2]+b[2]*s];
+const dot3 = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function cross3(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function norm3(a){ const l = Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+function rotZ(p,rz){ const c=Math.cos(rz),s=Math.sin(rz); return [p[0]*c-p[2]*0-p[1]*s, p[0]*s+p[1]*c, p[2]]; }
+function rotX(p,rx){ const c=Math.cos(rx),s=Math.sin(rx); return [p[0], p[1]*c-p[2]*s, p[1]*s+p[2]*c]; }
+function rotY(p,ry){ const c=Math.cos(ry),s=Math.sin(ry); return [p[0]*c+p[2]*s, p[1], -p[0]*s+p[2]*c]; }
+function xform(p, ry, rx, rz){
+  let q = p;
+  if(rz) q = rotZ(q,rz);
+  if(rx) q = rotX(q,rx);
+  if(ry) q = rotY(q,ry);
+  return q;
+}
+
+/* ---------------- COLOR ---------------- */
+const rgbCache = new Map();
+function hexRgb(hex){
+  let v = rgbCache.get(hex);
+  if(!v){
+    const n = parseInt(hex.slice(1),16);
+    v = [(n>>16)&255,(n>>8)&255,n&255];
+    rgbCache.set(hex,v);
+  }
+  return v;
+}
+function shadeColor(hex, f){
+  const c = hexRgb(hex);
+  return "rgb("+Math.round(clamp(c[0]*f,0,255))+","+Math.round(clamp(c[1]*f,0,255))+","+Math.round(clamp(c[2]*f,0,255))+")";
+}
+const FOG_RGB = [168,214,240];
+function fogged(hex, f, depth){
+  const c = hexRgb(hex);
+  let r=c[0]*f, g=c[1]*f, b=c[2]*f;
+  const fogF = clamp((depth-34)/75, 0, 1) * 0.55;
+  r = lerp(r,FOG_RGB[0],fogF); g = lerp(g,FOG_RGB[1],fogF); b = lerp(b,FOG_RGB[2],fogF);
+  return "rgb("+Math.round(r)+","+Math.round(g)+","+Math.round(b)+")";
+}
+
+/* ---------------- CAMERA / PROJECTION ---------------- */
+const cam = { yaw:0.35, pitch:0.42, dist:12.5 };
+const focus = [0, 2.6, 0];
+let camPos = [0,8,12], camFwd=[0,0,-1], camRight=[1,0,0], camUp=[0,1,0];
+const SUN_DIR = norm3([-0.45,0.85,0.35]);
+function computeCamera(dt){
+  const tx = P.x, tz = P.z, ty = P.y + 2.6;
+  const k = 1 - Math.exp(-11*dt);
+  focus[0] += (tx-focus[0])*k; focus[1] += (ty-focus[1])*k; focus[2] += (tz-focus[2])*k;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const distEff = cam.dist * camDistScale;
+  camPos = [
+    focus[0] + Math.sin(cam.yaw)*cp*distEff,
+    focus[1] + sp*distEff,
+    focus[2] + Math.cos(cam.yaw)*cp*distEff
+  ];
+  camFwd = norm3(sub3(focus, camPos));
+  camRight = norm3(cross3(camFwd, [0,1,0]));
+  camUp = cross3(camRight, camFwd);
+}
+function project(p){
+  const v = sub3(p, camPos);
+  const z = dot3(v, camFwd);
+  if(z < 0.12) return null;
+  const focal = (H*0.5) / Math.tan(0.62);
+  return {
+    x: W*0.5 + (dot3(v,camRight)*focal)/z,
+    y: H*0.5 - (dot3(v,camUp)*focal)/z,
+    z: z
+  };
+}
+function focalLen(){ return (H*0.5)/Math.tan(0.62); }
+/* Project a 3D polygon, clipping against the camera near plane first
+   (Sutherland–Hodgman). Needed for the big ground plate, whose corners
+   routinely pass behind the camera when standing near an edge. */
+function projectClipped(poly){
+  const dist = p => dot3(sub3(p,camPos), camFwd) - 0.35;
+  const clipped = [];
+  for(let i=0;i<poly.length;i++){
+    const cur = poly[i], prev = poly[(i+poly.length-1)%poly.length];
+    const dc = dist(cur), dp = dist(prev);
+    const curIn = dc>=0, prevIn = dp>=0;
+    if(curIn!==prevIn){
+      const t = dp/(dp-dc);
+      clipped.push([lerp(prev[0],cur[0],t), lerp(prev[1],cur[1],t), lerp(prev[2],cur[2],t)]);
+    }
+    if(curIn) clipped.push(cur);
+  }
+  if(clipped.length<3) return null;
+  const scr = clipped.map(project);
+  if(scr.some(p=>!p)) return null;
+  return scr;
+}
+
+/* ---------------- WORLD: plate, studs, clouds ---------------- */
+const PLATE = 24;             // half-size: plate spans -24..24 (48x48 studs)
+const faceQueue = [];
+const smileQueue = [];
+function queueQuad(a,b,c,d,hex,bright=1){
+  const pts = [a,b,c,d], scr = [];
+  let depth = 0;
+  for(const p of pts){
+    const s = project(p);
+    if(!s) return;
+    scr.push(s); depth += s.z;
+  }
+  depth /= 4;
+  const n = norm3(cross3(sub3(b,a), sub3(d,a)));
+  const lf = (0.68 + 0.5*Math.max(0, dot3(n,SUN_DIR))) * bright;
+  faceQueue.push({pts:scr, fill:fogged(hex, clamp(lf,0.35,1.25), depth), depth});
+}
+function queueBox(center, size, yaw, hex, rx=0, rz=0, bright=1){
+  const hx=size[0]/2, hy=size[1]/2, hz=size[2]/2;
+  const C = [
+    [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+    [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz]
+  ].map(p => { const q = xform(p,yaw,rx,rz); return [center[0]+q[0], center[1]+q[1], center[2]+q[2]]; });
+  const FACES = [[4,5,6,7],[1,0,3,2],[5,1,2,6],[0,4,7,3],[7,6,2,3]];
+  for(const f of FACES) queueQuad(C[f[0]],C[f[1]],C[f[2]],C[f[3]],hex,bright);
+}
+function drawPoly(pts, fill){
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+const OCT = [];
+for(let i=0;i<8;i++) OCT.push([Math.cos(i/8*TAU+0.39), Math.sin(i/8*TAU+0.39)]);
+
+function drawBaseplate(){
+  const y0 = 0;
+  const corners = [[-PLATE,y0,-PLATE],[PLATE,y0,-PLATE],[PLATE,y0,PLATE],[-PLATE,y0,PLATE]];
+  // sides first (depth -1.2 slab)
+  const bot = corners.map(c => [c[0], -1.2, c[2]]);
+  ctx.lineWidth = 1;
+  for(let i=0;i<4;i++){
+    const a=corners[i], b=corners[(i+1)%4], a2=bot[i], b2=bot[(i+1)%4];
+    const pts = projectClipped([a,b,b2,a2]);
+    if(!pts) continue;
+    drawPoly(pts, i%2 ? "#477f34" : "#518e3b");
+  }
+  // top
+  const top = projectClipped(corners);
+  if(top){
+    drawPoly(top, "#5da244");
+    ctx.strokeStyle = "rgba(0,0,0,0.07)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let g=-PLATE; g<=PLATE; g+=4){
+      let p1=project([g,0.02,-PLATE]), p2=project([g,0.02,PLATE]);
+      if(p1&&p2){ ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); }
+      p1=project([-PLATE,0.02,g]); p2=project([PLATE,0.02,g]);
+      if(p1&&p2){ ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); }
+    }
+    ctx.stroke();
+  }
+  // studs (visible only, back-to-front)
+  const focal = focalLen();
+  const studs = [];
+  for(let ix=-PLATE; ix<PLATE; ix++){
+    for(let iz=-PLATE; iz<PLATE; iz++){
+      const cx = ix+0.5, cz = iz+0.5;
+      const ctr = project([cx,0.1,cz]);
+      if(!ctr || ctr.z>62) continue;
+      if(ctr.x<-60||ctr.x>W+60||ctr.y<-60||ctr.y>H+60) continue;
+      const rScr = focal*0.30/ctr.z;
+      if(rScr < 1.25) continue;
+      const topPts = [], botPts = [];
+      let ok = true;
+      for(const o of OCT){
+        const tp = project([cx+o[0]*0.30, 0.20, cz+o[1]*0.30]);
+        if(!tp){ ok=false; break; }
+        topPts.push(tp);
+        if(rScr > 2.2) botPts.push(project([cx+o[0]*0.30, 0.0, cz+o[1]*0.30]));
+      }
+      if(!ok) continue;
+      studs.push({topPts, botPts, z:ctr.z, rScr});
+    }
+  }
+  studs.sort((a,b)=>b.z-a.z);
+  for(const s of studs){
+    if(s.botPts.length===8 && !s.botPts.some(p=>!p)) drawPoly(s.botPts, "#4b8c37");
+    drawPoly(s.topPts, "#6cb854");
+  }
+}
+
+/* clouds: blocky white box clusters drifting slowly */
+const clouds = [];
+(function makeClouds(){
+  const rnd = (a,b)=>a+Math.random()*(b-a);
+  for(let i=0;i<10;i++){
+    const blocks = [];
+    const n = 3 + Math.floor(Math.random()*3);
+    for(let j=0;j<n;j++) blocks.push({dx:rnd(-4.5,4.5), dy:rnd(-0.5,0.7), dz:rnd(-1.8,1.8), sx:rnd(3,7), sy:rnd(1.1,2), sz:rnd(2,4)});
+    const ang = (i/10)*TAU + rnd(-0.25,0.25), rad = rnd(52,82);
+    clouds.push({x:Math.cos(ang)*rad, y:rnd(21,29), z:Math.sin(ang)*rad, speed:rnd(0.25,0.7), blocks});
+  }
+})();
+
+/* ---------------- PLAYER ---------------- */
+const P = {
+  x:0, z:2, y:0, vy:0, vx:0, vz:0,
+  yaw: cam.yaw+Math.PI, walkPhase:0, grounded:true, speedMag:0
+};
+const WALK_SPEED = 8.2, SPRINT_MULT = 1.5, GRAV = 30, JUMP_V = 10.6, BOUND = 23.2;
+const SKIN = "#f5cd30", PANTS = "#a4bd47";
+
+function feetWorldLocal(lx,ly,lz,yaw,groupY){
+  const q = rotY([lx,ly,lz], yaw);
+  return [P.x+q[0], P.y+groupY+q[1], P.z+q[2]];
+}
+function drawCharacter(t, renderYaw){
+  const moving = clamp(P.speedMag/WALK_SPEED, 0, 1.4);
+  const airAmt = P.grounded ? 0 : 1;
+  let swing = Math.sin(P.walkPhase) * 0.62 * clamp(moving,0,1);
+  let armSwing = -swing;
+  const idleSway = Math.sin(t*1.7)*0.06 + Math.sin(t*2.6)*0.02;
+  let legRX_L = lerp(swing, 0.38, airAmt);
+  let legRX_R = lerp(-swing, -0.30, airAmt);
+  let armRX_L = lerp(armSwing + idleSway*(1-moving), -0.35, airAmt);
+  let armRX_R = lerp(-armSwing - idleSway*(1-moving), -0.35, airAmt);
+  let armRZ_L = lerp(0.04, 0.55, airAmt), armRZ_R = lerp(-0.04, -0.55, airAmt);
+  // roll pose: arms up, legs tucked mid-spin
+  if(rollAnim.active){
+    const rp = rollAnim.progress;
+    const up = Math.sin(Math.min(1,rp*1.15)*Math.PI);
+    armRZ_L = lerp(armRZ_L, 2.55, up); armRZ_R = lerp(armRZ_R, -2.55, up);
+    armRX_L = lerp(armRX_L, -0.3, up); armRX_R = lerp(armRX_R, -0.3, up);
+    legRX_L = lerp(legRX_L, 0.7, up); legRX_R = lerp(legRX_R, 0.5, up);
+  }
+  const bobY = P.grounded ? Math.abs(Math.sin(P.walkPhase))*0.09*moving + Math.sin(t*2)*0.03*(1-moving) : 0;
+  const gY = bobY;
+
+  function limb(pivot, offset, size, hex, rx, rz){
+    const pv = feetWorldLocal(pivot[0],pivot[1],pivot[2],renderYaw,gY);
+    const off = xform(offset, renderYaw, rx, rz);
+    queueBox([pv[0]+off[0],pv[1]+off[1],pv[2]+off[2]], size, renderYaw, hex, rx, rz);
+  }
+  // legs (long — hip at y=1.7, feet at y=0)
+  limb([-0.48,1.7,0],[0,-0.85,0],[0.9,1.7,0.9],PANTS,legRX_L,0);
+  limb([ 0.48,1.7,0],[0,-0.85,0],[0.9,1.7,0.9],PANTS,legRX_R,0);
+  // torso
+  const torsoC = feetWorldLocal(0,2.7,0,renderYaw,gY);
+  queueBox(torsoC,[2,2,1],renderYaw,S.shirt||"#0e6fd8");
+  // arms
+  limb([-1.5,3.65,0],[0,-0.95,0],[0.95,1.9,0.95],SKIN,armRX_L,armRZ_L);
+  limb([ 1.5,3.65,0],[0,-0.95,0],[0.95,1.9,0.95],SKIN,armRX_R,armRZ_R);
+  // head
+  const headPivot = feetWorldLocal(0,3.7,0,renderYaw,gY);
+  const headOff = [0,0.75,0];
+  const headC = [headPivot[0], headPivot[1]+headOff[1], headPivot[2]+headOff[2]];
+  queueBox(headC,[1.7,1.5,1.5],renderYaw,SKIN);
+  // face (classic smile) on +Z of head
+  const fz = 0.76;
+  for(const ex of [-0.42,0.42]){
+    const eC = feetWorldLocal(ex,4.62, fz, renderYaw, gY);
+    queueBox(eC,[0.18,0.32,0.05],renderYaw,"#1a1a1a",0,0,0.9);
+  }
+  // smile arc — drawn in a separate pass after the sorted faces (see render):
+  // a coplanar feature's average depth loses the painter sort against the
+  // head's front face whenever the camera is pitched, hiding it entirely.
+  const smilePts = [];
+  for(let i=0;i<=6;i++){
+    const a = Math.PI*1.12 + (i/6)*Math.PI*0.76;
+    smilePts.push([Math.cos(a)*0.44, 4.36+Math.sin(a)*0.30]);
+  }
+  for(let i=0;i<smilePts.length-1;i++){
+    const [x1,y1]=smilePts[i], [x2,y2]=smilePts[i+1];
+    const wdt = 0.06;
+    const quad = [
+      feetWorldLocal(x1,y1+wdt,fz,renderYaw,gY),
+      feetWorldLocal(x2,y2+wdt,fz,renderYaw,gY),
+      feetWorldLocal(x2,y2-wdt,fz,renderYaw,gY),
+      feetWorldLocal(x1,y1-wdt,fz,renderYaw,gY)
+    ];
+    const scr = quad.map(project);
+    if(scr.some(p=>!p)) continue;
+    const dep = (scr[0].z+scr[1].z+scr[2].z+scr[3].z)/4;
+    smileQueue.push({pts:scr, fill:fogged("#1a1a1a", 0.9, dep)});
+  }
+  return headC;
+}
+function drawShadow(){
+  const hgt = clamp(P.y,0,6);
+  const scale = clamp(1 - hgt*0.09, 0.35, 1);
+  const pts = [];
+  for(let i=0;i<14;i++){
+    const a=i/14*TAU;
+    const p = project([P.x+Math.cos(a)*1.85*scale, 0.24, P.z+Math.sin(a)*1.35*scale]);
+    if(!p) return;
+    pts.push(p);
+  }
+  drawPoly(pts, "rgba(20,50,15,"+(0.30*scale+0.05)+")");
+}
+
+/* ---------------- PARTICLES & MIST AURA ---------------- */
+let mistSprite = null;
+(function makeMistSprite(){
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const blob = (x,y,r,a)=>{
+    const gr = g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,"rgba(255,255,255,"+a+")");
+    gr.addColorStop(0.55,"rgba(255,255,255,"+(a*0.45)+")");
+    gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
+  };
+  blob(64,64,60,0.85); blob(42,52,34,0.6); blob(88,56,30,0.55); blob(58,86,32,0.5); blob(84,84,26,0.45);
+  mistSprite = c;
+})();
+const isCoarse = (window.matchMedia && window.matchMedia("(pointer:coarse)").matches)
+  || (navigator.maxTouchPoints > 0 && window.innerWidth <= 920);
+if(isCoarse) document.body.classList.add("coarse");
+const MIST_BASE = isCoarse ? 30 : 50;
+const mistParts = [];
+function resetMist(p, randomH){
+  p.a = Math.random()*TAU;
+  p.r = 0.5 + Math.random()*1.5;
+  p.h = randomH ? Math.random()*5.4 : Math.random()*0.4;
+  p.speed = 0.55 + Math.random()*0.9;
+  p.size = 0.95 + Math.random()*1.35;
+  p.spin = (0.5+Math.random()*1.1) * (Math.random()<0.5?-1:1);
+  p.alpha = 0.17 + Math.random()*0.17;
+}
+for(let i=0;i<MIST_BASE;i++){ const p={}; resetMist(p,true); mistParts.push(p); }
+
+const parts = []; // burst / dust particles
+function spawnBurst(x,y,z,n,type){
+  for(let i=0;i<n && parts.length<240;i++){
+    const a = Math.random()*TAU, sp = 1+Math.random()*4.5;
+    parts.push({
+      x:x+(Math.random()-0.5)*1.1, y:y+(Math.random()-0.5)*0.7, z:z+(Math.random()-0.5)*1.1,
+      vx:Math.cos(a)*sp, vy:(type==="spark"?2:0.6)+Math.random()*3.4, vz:Math.sin(a)*sp,
+      life:0, max:type==="spark"?0.7+Math.random()*0.5:0.8+Math.random()*0.7,
+      size:type==="spark"?0.16+Math.random()*0.16:1.1+Math.random()*1.6,
+      type
+    });
+  }
+}
+function updateParts(dt){
+  for(let i=parts.length-1;i>=0;i--){
+    const p = parts[i];
+    p.life += dt;
+    if(p.life>=p.max){ parts.splice(i,1); continue; }
+    if(p.type==="spark") p.vy -= 7*dt; else p.vy += 0.7*dt;
+    p.x += p.vx*dt; p.y += p.vy*dt; p.z += p.vz*dt;
+    if(p.type!=="spark") p.vx *= (1-1.6*dt);
+    if(p.z!==undefined) p.vz *= (1-1.6*dt);
+  }
+}
+function drawParts(){
+  const focal = focalLen();
+  for(const p of parts){
+    const s = project([p.x,p.y,p.z]);
+    if(!s) continue;
+    const frac = 1 - p.life/p.max;
+    if(p.type==="spark"){
+      const r = Math.max(1.1, p.size*0.55*focal/s.z);
+      ctx.globalAlpha = frac;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(s.x,s.y,r,0,TAU); ctx.fill();
+      ctx.fillStyle = "#ffe9a8";
+      ctx.beginPath(); ctx.arc(s.x,s.y,r*0.55,0,TAU); ctx.fill();
+    }else{
+      const sz = p.size*1.5*focal/s.z;
+      ctx.globalAlpha = frac*0.30;
+      ctx.drawImage(mistSprite, s.x-sz/2, s.y-sz/2, sz, sz);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function updateMist(dt){
+  for(const p of mistParts){
+    p.h += p.speed*dt;
+    p.a += p.spin*dt;
+    p.r += dt*0.22;
+    if(p.h>5.7 || p.r>2.6) resetMist(p,false);
+  }
+}
+function drawMistAura(t){
+  if(!S.equipped) return;
+  const focal = focalLen();
+  const feetY = P.y + rollBounceY();
+  // ground ring
+  const ringR = 2.05 + Math.sin(t*2.4)*0.14;
+  ctx.beginPath();
+  let okRing = true;
+  for(let i=0;i<=26;i++){
+    const a=i/26*TAU;
+    const s = project([P.x+Math.cos(a)*ringR, 0.26, P.z+Math.sin(a)*ringR]);
+    if(!s){ okRing=false; break; }
+    if(i===0) ctx.moveTo(s.x,s.y); else ctx.lineTo(s.x,s.y);
+  }
+  if(okRing){
+    const ctr = project([P.x,feetY,P.z]);
+    const ringA = 0.75 * clamp(1 - Math.max(0, P.y)/3.2, 0.25, 1);
+    ctx.strokeStyle = "rgba(255,255,255,"+ringA.toFixed(2)+")";
+    ctx.lineWidth = ctr ? clamp(3.2*focal/ctr.z*0.14,1.6,5) : 2.5;
+    ctx.setLineDash([16,11]); ctx.lineDashOffset = -t*26;
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  // rising mist motes
+  for(const p of mistParts){
+    const wy = feetY + p.h;
+    const s = project([P.x+Math.cos(p.a)*p.r, wy, P.z+Math.sin(p.a)*p.r]);
+    if(!s) continue;
+    const fadeIn = clamp(p.h/0.7,0,1), fadeOut = clamp((5.7-p.h)/1.1,0,1);
+    const tw = 0.8 + 0.2*Math.sin(t*3 + p.a*7);
+    const sz = p.size*focal/s.z;
+    if(sz<4 || sz>W*1.4) continue;
+    ctx.globalAlpha = p.alpha * fadeIn * fadeOut * tw;
+    ctx.drawImage(mistSprite, s.x-sz/2, s.y-sz/2, sz, sz);
+  }
+  ctx.globalAlpha = 1;
+  // soft core glow behind player
+  const c = project([P.x, feetY+2.6, P.z]);
+  if(c){
+    const gr = ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,2.2*focal/c.z);
+    gr.addColorStop(0,"rgba(255,255,255,0.10)");
+    gr.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(c.x,c.y,2.2*focal/c.z,0,TAU); ctx.fill();
+  }
+}
+function drawRollPillar(){
+  if(!rollAnim.active) return;
+  const rp = rollAnim.progress;
+  const strength = Math.sin(clamp(rp,0,1)*Math.PI);
+  const cxp = project([P.x, P.y+2.6, P.z]);
+  if(!cxp) return;
+  const focal = focalLen();
+  const wHalf = 2.5*focal/cxp.z, cx = cxp.x;
+  const topY = cxp.y - 6.2*focal/cxp.z, botY = cxp.y + 3.2*focal/cxp.z;
+  const gr = ctx.createLinearGradient(cx-wHalf,0,cx+wHalf,0);
+  gr.addColorStop(0,"rgba(255,255,255,0)");
+  gr.addColorStop(0.5,"rgba(255,255,255,"+(0.5*strength)+")");
+  gr.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle = gr;
+  ctx.fillRect(cx-wHalf, topY, wHalf*2, botY-topY);
+}
+
+/* ---------------- INPUT ---------------- */
+const keys = new Set();
+let joy = {x:0,y:0,id:null};
+let modalOpen = false;
+window.addEventListener("keydown", e=>{
+  ensureAudio();
+  if(modalOpen){ if(e.code==="Escape") closePanel(); return; }
+  if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) e.preventDefault();
+  keys.add(e.code);
+  if(e.code==="Space" && !e.repeat) doJump();
+  if(e.code==="KeyR" && !e.repeat) startRoll();
+  if(e.code==="KeyI" && !e.repeat) openPanel("inventory");
+  if(e.code==="KeyC" && !e.repeat) openPanel("collection");
+  if(e.code==="KeyJ" && !e.repeat) openPanel("quests");
+});
+window.addEventListener("keyup", e=>keys.delete(e.code));
+window.addEventListener("blur", ()=>{ keys.clear(); joy.x=joy.y=0; });
+
+/* canvas look + pinch */
+const pointers = new Map();
+let pinchStart = 0, pinchDist = 0;
+canvas.addEventListener("pointerdown", e=>{
+  ensureAudio();
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  canvas.classList.add("dragging");
+  if(pointers.size===2){
+    const ps = [...pointers.values()];
+    pinchStart = cam.dist;
+    pinchDist = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y) || 1;
+  }
+});
+canvas.addEventListener("pointermove", e=>{
+  const prev = pointers.get(e.pointerId);
+  if(!prev) return;
+  const dx = e.clientX-prev.x, dy = e.clientY-prev.y;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pointers.size===2 && pinchDist){
+    const ps = [...pointers.values()];
+    const d = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y);
+    cam.dist = clamp(pinchStart * (pinchDist/Math.max(d,1)), 6.5, 20);
+    return;
+  }
+  if(pointers.size===1){
+    cam.yaw -= dx*0.0052;
+    cam.pitch = clamp(cam.pitch + dy*0.0038, 0.08, 1.15);
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size<2) pinchDist = 0;
+  if(pointers.size===0) canvas.classList.remove("dragging");
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("wheel", e=>{
+  e.preventDefault();
+  cam.dist = clamp(cam.dist * Math.exp(e.deltaY*0.0011), 6.5, 20);
+}, {passive:false});
+canvas.addEventListener("contextmenu", e=>e.preventDefault());
+
+/* joystick */
+const joyBase = $("joyBase"), joyKnob = $("joyKnob");
+function joySet(e){
+  const r = joyBase.getBoundingClientRect();
+  const cx = r.left+r.width/2, cy = r.top+r.height/2;
+  let dx = e.clientX-cx, dy = e.clientY-cy;
+  const max = r.width/2 - 14;
+  const len = Math.hypot(dx,dy);
+  if(len>max){ dx = dx/len*max; dy = dy/len*max; }
+  joyKnob.style.transform = "translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
+  joy.x = dx/max; joy.y = dy/max;
+}
+joyBase.addEventListener("pointerdown", e=>{
+  e.preventDefault(); ensureAudio();
+  joy.id = e.pointerId;
+  joyBase.setPointerCapture(e.pointerId);
+  joySet(e);
+});
+joyBase.addEventListener("pointermove", e=>{ if(e.pointerId===joy.id) joySet(e); });
+function joyEnd(e){
+  if(e.pointerId!==joy.id) return;
+  joy.id=null; joy.x=joy.y=0;
+  joyKnob.style.transform = "translate(-50%,-50%)";
+}
+joyBase.addEventListener("pointerup", joyEnd);
+joyBase.addEventListener("pointercancel", joyEnd);
+
+$("jumpBtn").addEventListener("pointerdown", e=>{ e.preventDefault(); ensureAudio(); doJump(); });
+document.addEventListener("pointerdown", e=>{ document.body.classList.add("touched"); if(isCoarse || e.pointerType==="touch") document.body.classList.add("coarse"); }, {passive:true});
+
+/* ---------------- SOUND (tiny synth, no files) ---------------- */
+let actx = null, noiseBuf = null;
+function ensureAudio(){
+  try{
+    if(!actx){
+      const AC = window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      actx = new AC();
+      noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    if(actx.state==="suspended") actx.resume();
+  }catch(e){}
+}
+function tone(f0,f1,dur,type,vol,delay=0){
+  if(!S.sound || !actx) return;
+  const t = actx.currentTime+delay;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0,t);
+  if(f1 && f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1), t+dur);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+  o.connect(g).connect(actx.destination);
+  o.start(t); o.stop(t+dur+0.03);
+}
+function noiseHit(dur,freq,vol,delay=0,fEnd=null){
+  if(!S.sound || !actx || !noiseBuf) return;
+  const t = actx.currentTime+delay;
+  const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const f = actx.createBiquadFilter(); f.type="bandpass"; f.Q.value=0.9;
+  f.frequency.setValueAtTime(freq,t);
+  if(fEnd) f.frequency.exponentialRampToValueAtTime(fEnd,t+dur);
+  const g = actx.createGain();
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f).connect(g).connect(actx.destination);
+  src.start(t); src.stop(t+dur+0.03);
+}
+const sfx = {
+  click(){ tone(650,650,0.07,"square",0.07); },
+  jump(){ tone(280,640,0.16,"square",0.10); },
+  land(){ noiseHit(0.12,300,0.16); },
+  step(){ noiseHit(0.05,500,0.04); },
+  roll(){ noiseHit(0.85,350,0.20,0,2600); tone(180,720,0.7,"sine",0.06); },
+  revealCommon(){ tone(659,659,0.22,"triangle",0.14); tone(784,784,0.34,"triangle",0.14,0.10); tone(1318,1318,0.3,"sine",0.06,0.16); },
+  equip(){ tone(523,523,0.1,"triangle",0.12); tone(784,784,0.18,"triangle",0.12,0.08); }
+};
+function updateSoundBtn(){ $("soundBtn").textContent = S.sound ? "🔊" : "🔇"; }
+$("soundBtn").addEventListener("click", ()=>{
+  ensureAudio();
+  S.sound = !S.sound; save(); updateSoundBtn();
+  if(S.sound) sfx.click();
+  toast(S.sound ? "🔊 Sound on" : "🔇 Sound off");
+});
+$("camBtn").addEventListener("click", ()=>{
+  ensureAudio(); sfx.click();
+  cam.yaw = 0.35; cam.pitch = 0.42; cam.dist = 12.5;
+  toast("🎥 Camera reset");
+});
+
+/* ---------------- GAME ACTIONS ---------------- */
+function doJump(){
+  if(modalOpen || !P.grounded || rollAnim.active) return;
+  P.vy = JUMP_V; P.grounded = false;
+  sfx.jump();
+  S.daily.jumps++; save();
+  spawnBurst(P.x, P.y+0.25, P.z, 5, "mist");
+}
+const rollAnim = {active:false, progress:0, start:0, revealed:false};
+let revealUntil = 0; // nametag hides while the reveal banner is on screen
+const ROLL_DUR = 1.05;
+function rollBounceY(){
+  if(!rollAnim.active) return 0;
+  return Math.sin(clamp(rollAnim.progress,0,1)*Math.PI)*1.5;
+}
+function rollOutcome(){
+  // Weighted pick across the aura pool (weight = 1/odds per aura).
+  // With only one aura in the pool every roll lands it — Common. Its
+  // "1 in 2" label is its rarity, which takes effect naturally once
+  // rarer auras join the pool and share the rolls.
+  let total = 0;
+  for(const a of AURAS) total += 1/a.odds;
+  let r = Math.random()*total;
+  for(const a of AURAS){
+    r -= 1/a.odds;
+    if(r <= 0) return a;
+  }
+  return AURAS[AURAS.length-1];
+}
+function startRoll(){
+  if(modalOpen || rollAnim.active) return;
+  ensureAudio();
+  rollAnim.active = true; rollAnim.progress = 0; rollAnim.revealed = false;
+  rollAnim.start = performance.now();
+  const btn = $("rollBtn");
+  btn.disabled = true;
+  btn.classList.add("rolling");
+  btn.innerHTML = "ROLLING…<small>GOOD LUCK!</small>";
+  sfx.roll();
+  keys.clear();
+}
+function finishReveal(){
+  const aura = rollOutcome();
+  revealUntil = performance.now() + 2300;
+  const isNew = !S.inventory[aura.id];
+  S.inventory[aura.id] = (S.inventory[aura.id]||0) + 1;
+  S.rolls++;
+  S.equipped = aura.id;
+  S.daily.rolls++;
+  save();
+  // FX
+  spawnBurst(P.x, P.y+2.8, P.z, 20, "mist");
+  spawnBurst(P.x, P.y+3.2, P.z, 16, "spark");
+  sfx.revealCommon();
+  // banner
+  $("revealRarity").textContent = aura.rarity;
+  $("revealName").textContent = aura.name;
+  $("revealSub").textContent = isNew ? "✨ NEW AURA EQUIPPED!" : "Owned x"+S.inventory[aura.id]+" • Equipped!";
+  const rv = $("reveal");
+  rv.classList.remove("show"); void rv.offsetWidth; rv.classList.add("show");
+  updateHUD();
+}
+function endRoll(){
+  rollAnim.active = false; rollAnim.progress = 0;
+  const btn = $("rollBtn");
+  btn.disabled = false;
+  btn.classList.remove("rolling");
+  btn.innerHTML = "🎲 ROLL!<small>COMMON • 1 IN 2</small>";
+}
+$("rollBtn").addEventListener("click", ()=>{ ensureAudio(); startRoll(); });
+
+/* ---------------- HUD / TOAST ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.innerHTML = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2300);
+}
+function updateHUD(){
+  $("hudRolls").textContent = fmt(S.rolls);
+  const chip = $("hudAuraChip");
+  const aura = S.equipped ? AURA_BY_ID[S.equipped] : null;
+  if(aura){
+    chip.classList.remove("none");
+    $("hudAura").innerHTML = "✨ <b>"+aura.name+"</b>" + (aura.rarity!==aura.name ? " <small>"+aura.rarity+"</small>" : "");
+  }else{
+    chip.classList.add("none");
+    $("hudAura").textContent = "No aura — hit ROLL!";
+  }
+  $("tagName").textContent = S.name || "BlockyHero";
+  $("tagAura").textContent = aura ? ("✨ "+aura.name) : "";
+}
+
+/* ---------------- PANELS: Inventory / Collection / Quests ---------------- */
+const overlay = $("overlay");
+let currentPanel = "inventory";
+function openPanel(kind){
+  ensureAudio(); sfx.click();
+  currentPanel = kind;
+  modalOpen = true;
+  keys.clear(); joy.x = joy.y = 0;
+  joyKnob.style.transform = "translate(-50%,-50%)";
+  overlay.classList.remove("hidden");
+  if(kind==="inventory") renderInventory();
+  else if(kind==="collection") renderCollection();
+  else renderQuests();
+  $("closeModal").focus({preventScroll:true});
+}
+function closePanel(){
+  modalOpen = false;
+  overlay.classList.add("hidden");
+  sfx.click();
+}
+$("btnInventory").addEventListener("click", ()=>openPanel("inventory"));
+$("btnCollection").addEventListener("click", ()=>openPanel("collection"));
+$("btnQuests").addEventListener("click", ()=>openPanel("quests"));
+$("closeModal").addEventListener("click", closePanel);
+overlay.addEventListener("pointerdown", e=>{ if(e.target===overlay) closePanel(); });
+
+function auraCardHTML(a, mode){
+  const owned = S.inventory[a.id]||0;
+  const equipped = S.equipped===a.id;
+  const locked = owned===0;
+  let btn = "";
+  if(mode==="inventory"){
+    if(equipped) btn = '<button class="equip-btn equipped" data-unequip="1">✓ EQUIPPED — Unequip</button>';
+    else if(locked) btn = '<button class="equip-btn" disabled>🎲 Roll to unlock</button>';
+    else btn = '<button class="equip-btn" data-equip="'+a.id+'">EQUIP</button>';
+  }else{
+    if(equipped) btn = '<div class="equip-btn equipped" style="text-align:center;cursor:default;">✓ Wearing it</div>';
+    else if(locked) btn = '<div class="equip-btn" style="text-align:center;cursor:default;opacity:.55;">🔒 Not found yet</div>';
+    else btn = '<button class="equip-btn" data-equip="'+a.id+'">EQUIP</button>';
+  }
+  return '<div class="aura-card'+(locked?" locked":"")+(equipped?" equipped":"")+'">'
+    + '<span class="rarity-pill">'+a.rarity+'</span>'
+    + '<div class="aura-orb" aria-hidden="true"></div>'
+    + '<div class="aura-name">'+a.name+'</div>'
+    + '<div class="aura-desc">'+a.desc+'</div>'
+    + '<div class="aura-stats"><span class="st">🎲 <b>'+a.chanceLabel+'</b></span><span class="st">Owned <b>x'+owned+'</b></span></div>'
+    + btn + '</div>';
+}
+function bindEquipButtons(scope){
+  scope.querySelectorAll("[data-equip]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const id = b.getAttribute("data-equip");
+      if(!(S.inventory[id]>0)) return;
+      S.equipped = id; save();
+      ensureAudio(); sfx.equip();
+      updateHUD();
+      toast("✨ Equipped <b>"+AURA_BY_ID[id].name+"</b>!");
+      if(currentPanel==="inventory") renderInventory(true);
+      else renderCollection(true);
+    });
+  });
+  scope.querySelectorAll("[data-unequip]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      S.equipped = null; save();
+      ensureAudio(); sfx.click();
+      updateHUD();
+      toast("Aura removed — tap EQUIP anytime to wear it again!");
+      renderInventory(true);
+    });
+  });
+}
+function renderInventory(keepFocus){
+  $("modalTitle").textContent = "🎒 Inventory";
+  $("modalSub").textContent = "Your auras live here. Equip one and walk around shining.";
+  const ownedTotal = Object.values(S.inventory).reduce((s,n)=>s+n,0);
+  const swatches = SHIRT_COLORS.map(s =>
+    '<button type="button" class="swatch'+((S.shirt||"#0e6fd8")===s.c?" sel":"")+'" data-shirt="'+s.c+'" title="'+s.n+'" aria-label="'+s.n+'" style="background:'+s.c+'"></button>'
+  ).join("");
+  let cards = AURAS.map(a=>auraCardHTML(a,"inventory")).join("");
+  $("modalBody").innerHTML =
+    '<div class="profile-row">'
+    + '<div class="mini" aria-hidden="true"><div class="mini-head"><span class="eye l"></span><span class="eye r"></span><span class="smile"></span></div>'
+    + '<div class="mini-body" id="miniBody" style="background:'+(S.shirt||"#0e6fd8")+'"></div><div class="mini-legs"><span></span><span></span></div></div>'
+    + '<div class="profile-fields"><label for="nameInput">Display name</label>'
+    + '<div class="name-row"><input id="nameInput" maxlength="16" value="'+escHtml(S.name||"")+'" autocomplete="off" spellcheck="false">'
+    + '<button type="button" class="small-btn" id="saveNameBtn">Save</button></div>'
+    + '<div class="shirt-row"><span class="lbl2">SHIRT</span>'+swatches+'</div></div></div>'
+    + '<div class="section-note">🎲 Total rolls: <b style="color:#ffd23e">'+fmt(S.rolls)+'</b> · Auras owned: <b style="color:#fff">'+ownedTotal+'</b>'
+    + (ownedTotal===0 ? '<br>👉 You have no aura yet — close this and smash that big green <b style="color:#7def8f">ROLL!</b> button!':"")
+    + '</div>'
+    + '<div class="cards">'+cards+'</div>'
+    + '<div class="reset-row"><button type="button" class="danger-btn" id="resetSaveBtn">↺ Reset save data</button></div>';
+
+  const body = $("modalBody");
+  bindEquipButtons(body);
+  $("saveNameBtn").addEventListener("click", ()=>{
+    let v = $("nameInput").value.replace(/[^\w\- ]/g,"").trim().slice(0,16);
+    if(!v) v = "BlockyHero";
+    S.name = v; save(); updateHUD();
+    ensureAudio(); sfx.equip();
+    toast("✅ Name saved: <b>"+escHtml(v)+"</b>");
+  });
+  $("nameInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("saveNameBtn").click(); });
+  body.querySelectorAll("[data-shirt]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      S.shirt = b.getAttribute("data-shirt"); save();
+      body.querySelectorAll("[data-shirt]").forEach(x=>x.classList.toggle("sel", x===b));
+      const mb = $("miniBody"); if(mb) mb.style.background = S.shirt;
+      ensureAudio(); sfx.click();
+    });
+  });
+  const resetBtn = $("resetSaveBtn");
+  resetBtn.addEventListener("click", ()=>{
+    if(!resetBtn.classList.contains("armed")){
+      resetBtn.classList.add("armed");
+      resetBtn.textContent = "⚠️ Tap again to erase EVERYTHING";
+      setTimeout(()=>{ resetBtn.classList.remove("armed"); resetBtn.textContent = "↺ Reset save data"; }, 3500);
+      return;
+    }
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    location.reload();
+  });
+  if(keepFocus){ const b=$("closeModal"); if(b) b.focus({preventScroll:true}); }
+}
+function renderCollection(keepFocus){
+  $("modalTitle").textContent = "🏆 Collection";
+  const found = AURAS.filter(a=>(S.inventory[a.id]||0)>0).length;
+  $("modalSub").textContent = "Every aura in the game, catalogued.";
+  let cards = AURAS.map(a=>auraCardHTML(a,"collection")).join("");
+  $("modalBody").innerHTML =
+    '<div class="progress-row"><span class="lbl">Discovered '+found+' / '+AURAS.length+'</span>'
+    + '<div class="bar"><div class="fill" style="width:'+(AURAS.length?Math.round(found/AURAS.length*100):0)+'%"></div></div></div>'
+    + '<div class="cards">'+cards+'</div>'
+    + '<div class="section-note">There is exactly <b style="color:#fff">1 aura</b> to find — <b style="color:#fff">Common</b>, the soft white misty aura, at <b style="color:#ffd23e">1 in 2</b>. Keep rolling to stack up copies: x10, x100, x1000… how many can you get? 🎲</div>';
+  bindEquipButtons($("modalBody"));
+  if(keepFocus){ const b=$("closeModal"); if(b) b.focus({preventScroll:true}); }
+}
+const QUEST_DEFS = [
+  {id:"rolls", icon:"🎲", name:"Roll Machine", desc:"Roll for auras 10 times today.", target:10, get:()=>S.daily.rolls},
+  {id:"walk", icon:"👣", name:"Stud Walker", desc:"Walk 500 studs on the baseplate.", target:500, get:()=>Math.floor(S.daily.steps), suffix:" studs"},
+  {id:"jumps", icon:"⬆️", name:"Boing Specialist", desc:"Jump 25 times today.", target:25, get:()=>S.daily.jumps},
+  {id:"equip", icon:"✨", name:"Getting Shiny", desc:"Have an aura equipped.", target:1, get:()=>S.equipped?1:0}
+];
+function renderQuests(){
+  $("modalTitle").textContent = "📜 Daily Quests";
+  const claimedCount = QUEST_DEFS.filter(q=>S.daily.claimed[q.id]).length;
+  $("modalSub").innerHTML = "Fresh quests every day — finish one to earn a <b style='color:#ffd23e'>free roll</b>! ("+claimedCount+" / "+QUEST_DEFS.length+" claimed today)";
+  const rows = QUEST_DEFS.map(q=>{
+    const cur = Math.min(q.target, q.get());
+    const pct = Math.round(cur/q.target*100);
+    const claimed = !!S.daily.claimed[q.id];
+    const done = cur>=q.target;
+    let btn;
+    if(claimed) btn = '<button type="button" class="claim-btn claimed" disabled>✓ CLAIMED</button>';
+    else if(done) btn = '<button type="button" class="claim-btn ready" data-claim="'+q.id+'">🎁 CLAIM!</button>';
+    else btn = '<button type="button" class="claim-btn" disabled>CLAIM</button>';
+    return '<div class="quest"><div class="qic">'+q.icon+'</div>'
+      + '<div class="qmain"><div class="qn">'+q.name+'</div><div class="qd">'+q.desc+'</div>'
+      + '<div class="qbar"><div class="qfill" style="width:'+pct+'%"></div></div>'
+      + '<div class="qprog">'+fmt(cur)+' / '+fmt(q.target)+(q.suffix||"")+' · '+pct+'%</div></div>'
+      + '<div class="reward"><span class="rw">🎁 FREE ROLL</span>'+btn+'</div></div>';
+  }).join("");
+  $("modalBody").innerHTML =
+    '<div class="quest-list">'+rows+'</div>'
+    + '<div class="section-note">🕛 Quests reset at midnight (local time). Each completed quest earns one free aura roll — claim it here, then check your Inventory! Come back tomorrow for a fresh set.</div>';
+  $("modalBody").querySelectorAll("[data-claim]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const q = QUEST_DEFS.find(x=>x.id===b.getAttribute("data-claim"));
+      if(!q || S.daily.claimed[q.id] || q.get() < q.target) return;
+      S.daily.claimed[q.id] = true;
+      const aura = rollOutcome(); // the free-roll reward
+      S.inventory[aura.id] = (S.inventory[aura.id]||0)+1;
+      save();
+      ensureAudio(); sfx.revealCommon();
+      toast("🎁 Quest complete! Free roll: <b>"+escHtml(aura.name)+"</b>! (Owned x"+S.inventory[aura.id]+")");
+      renderQuests();
+    });
+  });
+}
+
+/* ---------------- UPDATE ---------------- */
+function turnToward(cur,target,maxStep){
+  let d = (target-cur)%TAU;
+  if(typeof d==="number"){
+    if(d>Math.PI) d-=TAU; else if(d<-Math.PI) d+=TAU;
+  }
+  return cur + clamp(d,-maxStep,maxStep);
+}
+let stepDustT = 0, stepSfxT = 0;
+function update(dt, t){
+  // roll timeline
+  if(rollAnim.active){
+    rollAnim.progress = clamp((performance.now()-rollAnim.start)/(ROLL_DUR*1000),0,1);
+    if(rollAnim.progress>=0.78 && !rollAnim.revealed){
+      rollAnim.revealed = true;
+      finishReveal();
+    }
+    if(rollAnim.progress>=1) endRoll();
+  }
+  // input direction (camera-relative)
+  let ix = 0, iz = 0;
+  if(!modalOpen && !rollAnim.active){
+    if(keys.has("KeyW")||keys.has("ArrowUp")) iz += 1;
+    if(keys.has("KeyS")||keys.has("ArrowDown")) iz -= 1;
+    if(keys.has("KeyA")||keys.has("ArrowLeft")) ix -= 1;
+    if(keys.has("KeyD")||keys.has("ArrowRight")) ix += 1;
+    if(joy.id!==null){ ix += joy.x; iz -= joy.y; }
+  }
+  const fwd = [-Math.sin(cam.yaw), -Math.cos(cam.yaw)];
+  const rgt = [Math.cos(cam.yaw), -Math.sin(cam.yaw)];
+  let mx = fwd[0]*iz + rgt[0]*ix;
+  let mz = fwd[1]*iz + rgt[1]*ix;
+  const mLen = Math.hypot(mx,mz);
+  const sprint = keys.has("ShiftLeft")||keys.has("ShiftRight") || Math.hypot(joy.x,joy.y) > 0.92;
+  const targetSpeed = mLen>0.01 ? WALK_SPEED*(sprint?SPRINT_MULT:1)*clamp(mLen,0,1) : 0;
+  if(mLen>0.01){ mx/=mLen; mz/=mLen; }
+  const accel = P.grounded ? 14 : 4;
+  const blend = 1-Math.exp(-accel*dt);
+  P.vx += (mx*targetSpeed - P.vx)*blend;
+  P.vz += (mz*targetSpeed - P.vz)*blend;
+  if(P.speedMag>targetSpeed+2 && targetSpeed===0){
+    const damp = Math.exp(-10*dt);
+    P.vx*=damp; P.vz*=damp;
+  }
+  // integrate
+  const ox=P.x, oz=P.z;
+  P.x += P.vx*dt; P.z += P.vz*dt;
+  P.x = clamp(P.x,-BOUND,BOUND); P.z = clamp(P.z,-BOUND,BOUND);
+  const moved = Math.hypot(P.x-ox, P.z-oz);
+  if(moved>0 && P.grounded){
+    S.daily.steps += moved;
+    if(Math.random()<dt/1.6) save();
+  }
+  P.speedMag = Math.hypot(P.vx,P.vz);
+  if(P.speedMag>0.6){
+    const targetYaw = Math.atan2(P.vx,P.vz);
+    P.yaw = turnToward(P.yaw, targetYaw, dt*11);
+  }
+  // gravity / jump
+  if(!P.grounded || P.vy>0){
+    P.vy -= GRAV*dt;
+    P.y += P.vy*dt;
+    if(P.y<=0){
+      P.y = 0;
+      if(!P.grounded && P.vy<-4){ sfx.land(); spawnBurst(P.x,0.3,P.z,4,"mist"); }
+      P.vy = 0; P.grounded = true;
+    }
+  }
+  // walk cycle + dust + steps
+  if(P.grounded && P.speedMag>0.8){
+    P.walkPhase += dt * (4.2 + P.speedMag*0.95);
+    stepDustT -= dt;
+    if(stepDustT<=0 && P.speedMag>3){
+      stepDustT = 0.16;
+      spawnBurst(P.x+(Math.random()-0.5)*0.7, 0.25, P.z+(Math.random()-0.5)*0.7, 1, "mist");
+    }
+    stepSfxT -= dt;
+    if(stepSfxT<=0){
+      stepSfxT = clamp(2.6/P.speedMag,0.22,0.5);
+      sfx.step();
+    }
+  }
+  updateMist(dt);
+  updateParts(dt);
+  for(const cl of clouds){
+    cl.x += cl.speed*dt;
+    if(cl.x > 95) cl.x -= 190;
+  }
+}
+
+/* ---------------- RENDER ---------------- */
+function render(t){
+  // sky
+  const sky = ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#63b8ee"); sky.addColorStop(0.55,"#93d4f6"); sky.addColorStop(1,"#c9efff");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,W,H);
+  // sun (parallax with camera yaw)
+  let rel = cam.yaw % TAU; if(rel>Math.PI) rel-=TAU; if(rel<-Math.PI) rel+=TAU;
+  const sunX = clamp(W*0.82 - rel*130, 50, W-50), sunY = Math.max(54, H*0.13 - cam.pitch*22);
+  const sg = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,120);
+  sg.addColorStop(0,"rgba(255,250,205,0.95)"); sg.addColorStop(0.25,"rgba(255,244,170,0.55)"); sg.addColorStop(1,"rgba(255,244,170,0)");
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(sunX,sunY,120,0,TAU); ctx.fill();
+  ctx.fillStyle = "#fff7cc";
+  ctx.beginPath(); ctx.arc(sunX,sunY,26,0,TAU); ctx.fill();
+
+  drawBaseplate();
+  drawShadow();
+  drawRollPillar();
+
+  faceQueue.length = 0;
+  smileQueue.length = 0;
+  // clouds (no per-frame drift here; update() already moved them — draw static positions)
+  for(const cl of clouds){
+    const cp = project([cl.x, cl.y, cl.z]);
+    if(cp && cp.y < 72) continue; // keep clouds out from behind the top HUD
+    for(const b of cl.blocks)
+      queueBox([cl.x+b.dx, cl.y+b.dy, cl.z+b.dz],[b.sx,b.sy,b.sz],0,"#ffffff",0,0,1.7);
+  }
+  let renderYaw = P.yaw;
+  if(rollAnim.active){
+    const rp = rollAnim.progress;
+    const ease = 1-Math.pow(1-rp,2);
+    renderYaw = P.yaw + ease*TAU*2;
+  }
+  const effY = P.y + rollBounceY();
+  const savedY = P.y; P.y = effY;
+  const headC = drawCharacter(t, renderYaw);
+  P.y = savedY;
+
+  faceQueue.sort((a,b)=>b.depth-a.depth);
+  ctx.lineWidth = 1;
+  for(const f of faceQueue){
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0].x, f.pts[0].y);
+    for(let i=1;i<f.pts.length;i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = f.fill; ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.10)"; ctx.stroke();
+  }
+  faceQueue.length = 0;
+  // smile pass (only when the face actually points at the camera)
+  {
+    const fx = Math.sin(renderYaw), fz2 = Math.cos(renderYaw);
+    const tx = camPos[0]-P.x, tz = camPos[2]-P.z;
+    const tl = Math.hypot(tx,tz)||1;
+    if((fx*tx+fz2*tz)/tl > 0.2){
+      for(const s of smileQueue) drawPoly(s.pts, s.fill);
+    }
+    smileQueue.length = 0;
+  }
+
+  drawMistAura(t);
+  drawParts();
+
+  // nametag
+  const tagPos = project([P.x, effY+6.05, P.z]);
+  const tag = $("nameTag");
+  if(tagPos && performance.now()>=revealUntil && tagPos.x>-80 && tagPos.x<W+80 && tagPos.y>-40 && tagPos.y<H+40){
+    tag.style.opacity = "1";
+    tag.style.transform = "translate("+tagPos.x+"px,"+tagPos.y+"px) translate(-50%,-100%)";
+  }else{
+    tag.style.opacity = "0";
+  }
+}
+
+/* ---------------- MAIN LOOP (fps-independent, clamped) ---------------- */
+let lastT = performance.now(), fpsAcc = 0, fpsN = 0, fpsT = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt = (now-lastT)/1000;
+  lastT = now;
+  if(dt>0.25) dt = 0.25;           // tab-switch guard
+  const simDt = Math.min(dt, 0.05);
+  const t = now/1000;
+  computeCamera(simDt);
+  if(!document.hidden) update(simDt, t);
+  render(t);
+  // adaptive quality: if struggling, drop DPR a notch (once per check)
+  fpsAcc += dt; fpsN++; fpsT += dt;
+  if(fpsT>2.5 && fpsN>10){
+    const avg = fpsAcc/fpsN;
+    if(avg>0.028 && dprScale>0.62){
+      dprScale = Math.max(0.62, dprScale-0.18);
+      resize();
+    }
+    fpsAcc=0; fpsN=0; fpsT=0;
+  }
+}
+
+/* ---------------- INIT ---------------- */
+resize();
+updateSoundBtn();
+updateHUD();
+if(S.rolls===0 && !S.equipped){
+  setTimeout(()=>toast("👋 Welcome! Walk with WASD / joystick, then hit the big green ROLL! 🎲"), 600);
+}else{
+  setTimeout(()=>toast("✨ Welcome back, "+escHtml(S.name||"BlockyHero")+"!"), 500);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
